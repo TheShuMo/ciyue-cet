@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#fbf6ec" />
   <meta name="color-scheme" content="light" />
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem('ciyue-cet-v1') || '{}');
+      var perf = !saved.profile || saved.profile.performance !== false;
+      if (perf) document.documentElement.classList.add('perf-mode');
+    } catch (err) {
+      document.documentElement.classList.add('perf-mode');
+    }
+  </script>
   <meta name="description" content="词跃 CET：3,940 个四六级大纲词（已剔除高中词汇），触屏滑动记忆、智能复习、闯关与轻量激励。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -610,6 +619,11 @@
       <span class="setting-row-icon violet"><svg class="icon"><use href="#i-heart"/></svg></span>
       <span class="setting-row-copy"><b>触感反馈</b><small>支持触屏的设备会有轻微震动</small></span>
       <button class="toggle is-on" id="hapticToggle" type="button" role="switch" aria-checked="true" aria-label="触感反馈"><span></span></button>
+    </div>
+    <div class="setting-row">
+      <span class="setting-row-icon gold"><svg class="icon"><use href="#i-bolt"/></svg></span>
+      <span class="setting-row-copy"><b>性能模式</b><small>关闭背景模糊、彩纸与装饰动画，低配设备更流畅</small></span>
+      <button class="toggle is-on" id="performanceToggle" type="button" role="switch" aria-checked="true" aria-label="性能模式"><span></span></button>
     </div>
     <div class="setting-note"><svg class="icon"><use href="#i-spark"/></svg><p>无需注册，所有进度存在本机。换设备不会同步。</p></div>
     <button class="secondary-button sheet-done" type="button" data-close-sheet>完成</button>

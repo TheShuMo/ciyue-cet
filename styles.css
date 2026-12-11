@@ -3004,3 +3004,78 @@ svg { display: block; }
   .word-display.is-long { font-size: clamp(31px, 8.2vw, 43px); }
   .word-display.is-very-long { font-size: clamp(24px, 7.2vw, 32px); letter-spacing: -0.8px; }
 }
+
+/* ── Performance mode ────────────────────────────────── */
+html.perf-mode .ambient,
+html.perf-mode .hero-card::before,
+html.perf-mode .hero-card::after,
+html.perf-mode .deco-letter,
+html.perf-mode .card-sheen,
+html.perf-mode .summary-burst,
+html.perf-mode .confetti-canvas {
+  display: none !important;
+}
+html.perf-mode .mascot-wrap {
+  animation: none !important;
+  filter: none !important;
+}
+html.perf-mode .brand-mark,
+html.perf-mode .summary-mascot,
+html.perf-mode .orbit-value {
+  filter: none !important;
+}
+html.perf-mode .live-dot { animation: none !important; }
+html.perf-mode .float-chip { transform: none !important; }
+html.perf-mode .view { animation: none !important; }
+html.perf-mode *,
+html.perf-mode *::before,
+html.perf-mode *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html.perf-mode .streak-pill,
+html.perf-mode .level-pill,
+html.perf-mode .icon-button,
+html.perf-mode .tabbar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--surface) !important;
+}
+html.perf-mode .sheet-backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(24, 29, 50, 0.56);
+}
+html.perf-mode .summary-overlay {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(24, 29, 50, 0.66);
+}
+html.perf-mode .hero-card {
+  box-shadow: 0 8px 18px rgba(24, 29, 50, 0.12) !important;
+}
+html.perf-mode .today-rail,
+html.perf-mode .quick-stat,
+html.perf-mode .mode-card,
+html.perf-mode .panel,
+html.perf-mode .word-card,
+html.perf-mode .summary-card,
+html.perf-mode .level-hero,
+html.perf-mode .bottom-sheet {
+  box-shadow: 0 3px 12px rgba(63, 50, 32, 0.06) !important;
+}
+html.perf-mode .streak-pill:hover,
+html.perf-mode .mode-card:hover,
+html.perf-mode .primary-button:hover,
+html.perf-mode .secondary-button:hover,
+html.perf-mode .word-card:hover {
+  transform: none !important;
+}
+
+html.perf-mode body {
+  background:
+    radial-gradient(ellipse 44% 34% at 92% 0%, rgba(255, 214, 163, 0.32), transparent 72%),
+    radial-gradient(ellipse 32% 28% at 0% 82%, rgba(207, 230, 207, 0.22), transparent 72%),
+    var(--paper);
+}

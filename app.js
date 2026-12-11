@@ -118,6 +118,7 @@
         level: 4,
         sound: true,
         haptic: true,
+        performance: true,
         xp: 0,
         totalReviews: 0,
         bestStreak: 0,
@@ -185,6 +186,19 @@
     if (!state.today || state.today.date !== todayKey()) {
       state.today = createToday();
       saveState();
+    }
+  }
+  function performanceEnabled() { return !!state.profile.performance; }
+  function applyPerformanceMode() {
+    var enabled = performanceEnabled();
+    document.documentElement.classList.toggle('perf-mode', enabled);
+    if (enabled) {
+      confettiParticles = [];
+      if (confettiRaf) {
+        window.cancelAnimationFrame(confettiRaf);
+        confettiRaf = null;
+      }
+      if (confettiCtx) confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
   }
   function getProgress(id, create) {
@@ -439,7 +453,7 @@
     if (confettiCtx) confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function confettiBurst(x, y, count) {
-    if (REDUCED_MOTION || !confettiCtx) return;
+    if (REDUCED_MOTION || performanceEnabled() || !confettiCtx) return;
     var colors = ['#ff6f59', '#ffc857', '#46d5a4', '#7c6cf6', '#5b9cf8', '#fff6e8'];
     for (var i = 0; i < count; i++) {
       confettiParticles.push({
@@ -497,7 +511,7 @@
     confettiRaf = window.requestAnimationFrame(step);
   }
   function celebrate(strength) {
-    if (REDUCED_MOTION) return;
+    if (REDUCED_MOTION || performanceEnabled()) return;
     var count = strength || 54;
     confettiBurst(window.innerWidth * 0.22, window.innerHeight * 0.34, Math.round(count * 0.55));
     confettiBurst(window.innerWidth * 0.78, window.innerHeight * 0.3, Math.round(count * 0.55));
@@ -1020,7 +1034,7 @@
     updateLearnCombo();
     $('#revealButton').textContent = '显示释义';
 
-    if (!REDUCED_MOTION && card.animate) {
+    if (!REDUCED_MOTION && !performanceEnabled() && card.animate) {
       card.animate(
         [{ opacity: 0, transform: 'translateY(16px) scale(0.98)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
         { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
@@ -1745,7 +1759,7 @@
 
     $('#summaryScreen').hidden = false;
     updateBodyLock();
-    if (!REDUCED_MOTION && $('#summaryMascot').animate) {
+    if (!REDUCED_MOTION && !performanceEnabled() && $('#summaryMascot').animate) {
       $('#summaryMascot').animate(
         [{ transform: 'translateY(6px) scale(.94)' }, { transform: 'translateY(0) scale(1)' }],
         { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
@@ -1831,6 +1845,11 @@
     var haptic = $('#hapticToggle');
     haptic.classList.toggle('is-on', !!state.profile.haptic);
     haptic.setAttribute('aria-checked', state.profile.haptic ? 'true' : 'false');
+    var perf = $('#performanceToggle');
+    if (perf) {
+      perf.classList.toggle('is-on', performanceEnabled());
+      perf.setAttribute('aria-checked', performanceEnabled() ? 'true' : 'false');
+    }
   }
 
   function openWordSheet(wordId, trigger) {
@@ -1917,6 +1936,17 @@
       toast('触感反馈已开启', { icon: '📳', duration: 1600 });
     } else {
       toast('触感反馈已关闭', { icon: '🔕', duration: 1600 });
+    }
+  }
+  function togglePerformance() {
+    state.profile.performance = !state.profile.performance;
+    saveState();
+    applyPerformanceMode();
+    renderSettings();
+    if (state.profile.performance) {
+      toast('性能模式已开启 · 更流畅', { icon: '⚡', duration: 1900 });
+    } else {
+      toast('性能模式已关闭 · 已恢复完整动效', { icon: '✨', duration: 1900 });
     }
   }
 
@@ -2006,6 +2036,7 @@
     });
     $('#soundToggle').addEventListener('click', toggleSound);
     $('#hapticToggle').addEventListener('click', toggleHaptic);
+    $('#performanceToggle').addEventListener('click', togglePerformance);
     $('#sheetBackdrop').addEventListener('click', function () { closeSheet(false); });
     $$('[data-close-sheet]').forEach(function (button) {
       button.addEventListener('click', function () { closeSheet(false); });
@@ -2153,6 +2184,7 @@
   }
 
   function boot() {
+    applyPerformanceMode();
     setupConfetti();
     bindCardGestures();
     bindEvents();
