@@ -10,6 +10,8 @@
 
 ## 在线预览
 
+GitHub Pages：<https://theshumo.github.io/ciyue-cet/>
+
 本地静态服务：<http://127.0.0.1:5187/>
 
 也可以直接打开 `index.html`。离线安装（PWA）和 Service Worker 需要通过 HTTP 访问。
