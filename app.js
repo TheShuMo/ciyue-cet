@@ -28,6 +28,26 @@
     REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (err) { /* noop */ }
 
+  var NAV_ENGINES = {
+    bing: { label: 'Bing', url: 'https://www.bing.com/search?q=', placeholder: '用 Bing 搜索网页…' },
+    baidu: { label: '百度', url: 'https://www.baidu.com/s?wd=', placeholder: '用百度搜索网页…' },
+    bilibili: { label: 'B 站', url: 'https://search.bilibili.com/all?keyword=', placeholder: '搜索 B 站视频…' }
+  };
+  var NAV_LINKS = [
+    { name: '哔哩哔哩', short: '哔', note: '视频 · 学习', url: 'https://www.bilibili.com/', color: '#fb7299' },
+    { name: 'Bing', short: 'B', note: '搜索 · 国际', url: 'https://www.bing.com/', color: '#0c8ce9' },
+    { name: '百度', short: '百', note: '搜索 · 中文', url: 'https://www.baidu.com/', color: '#2932e1' },
+    { name: '知乎', short: '知', note: '问答 · 社区', url: 'https://www.zhihu.com/', color: '#0084ff' },
+    { name: 'GitHub', short: 'GH', note: '代码 · 项目', url: 'https://github.com/', color: '#24292f' },
+    { name: 'YouTube', short: '▶', note: '视频 · 国际', url: 'https://www.youtube.com/', color: '#ff0033' },
+    { name: '豆瓣', short: '豆', note: '书影音', url: 'https://www.douban.com/', color: '#2e963d' },
+    { name: '微博', short: '微', note: '热点 · 社区', url: 'https://weibo.com/', color: '#e6162d' },
+    { name: '中国大学MOOC', short: 'MOOC', note: '课程 · 学习', url: 'https://www.icourse163.org/', color: '#2c8c4a' },
+    { name: '网易公开课', short: '公开', note: '课程 · 视频', url: 'https://open.163.com/', color: '#d9483b' },
+    { name: 'DeepSeek', short: 'DS', note: 'AI 助手', url: 'https://chat.deepseek.com/', color: '#4d6bfe' },
+    { name: '有道翻译', short: '译', note: '翻译 · 工具', url: 'https://fanyi.youdao.com/', color: '#cc4038' }
+  ];
+
   var BADGES = [
     { id: 'first', emoji: '🌱', name: '第一颗种子', desc: '完成第 1 个单词', target: 1, unit: '词', metric: function () { return startedCount(); } },
     { id: 'ten', emoji: '📖', name: '小试牛刀', desc: '累计学习 10 个单词', target: 10, unit: '词', metric: function () { return startedCount(); } },
@@ -174,6 +194,14 @@
     query: '',
     libraryLimit: 60,
     currentWordId: null,
+    navEngine: 'bing',
+    devArmed: false,
+    devTaps: 0,
+    devLongPressed: false,
+    devLongPressTimer: null,
+    devDisarmTimer: null,
+    devTapTimer: null,
+    suppressBrandClick: false,
     lastBadges: []
   };
 
@@ -875,7 +903,7 @@
   // Body lock
   // ─────────────────────────────────────────────────────
   function updateBodyLock() {
-    var locked = !$('#learnScreen').hidden || !$('#quizScreen').hidden || !$('#spellScreen').hidden || !$('#summaryScreen').hidden || !!runtime.activeSheet;
+    var locked = !$('#learnScreen').hidden || !$('#quizScreen').hidden || !$('#spellScreen').hidden || !$('#summaryScreen').hidden || !$('#navCenter').hidden || !!runtime.activeSheet;
     document.body.classList.toggle('is-locked', locked);
   }
 
@@ -2047,6 +2075,16 @@
     });
     $('#sheetStudyBtn').addEventListener('click', startSingleWord);
 
+    $('#navCenterClose').addEventListener('click', closeNavCenter);
+    $('#navEngineTabs').addEventListener('click', function (event) {
+      var button = event.target.closest('button[data-engine]');
+      if (button) setNavEngine(button.getAttribute('data-engine'));
+    });
+    $('#navSearchForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      submitNavSearch();
+    });
+
     $$('#libraryFilters .filter-chip').forEach(function (button) {
       button.addEventListener('click', function () {
         runtime.gridFilter = button.getAttribute('data-filter');
@@ -2125,7 +2163,169 @@
     }, 60000);
   }
 
+
+  // ─────────────────────────────────────────────────────
+  // Hidden developer navigation center
+  // ─────────────────────────────────────────────────────
+  function renderNavLinks() {
+    var grid = $('#navGrid');
+    if (!grid) return;
+    grid.innerHTML = NAV_LINKS.map(function (item) {
+      return '<a class="nav-tile" href="' + item.url + '" target="_blank" rel="noopener noreferrer" aria-label="打开 ' + item.name + '">' +
+        '<span class="nav-tile-icon" style="--tile:' + item.color + '">' + item.short + '</span>' +
+        '<span class="nav-tile-copy"><b>' + item.name + '</b><small>' + item.note + '</small></span>' +
+        '<span class="nav-tile-arrow">' + ICON('arrow') + '</span></a>';
+    }).join('');
+  }
+
+  function setNavEngine(engine) {
+    if (!NAV_ENGINES[engine]) engine = 'bing';
+    runtime.navEngine = engine;
+    $$('#navEngineTabs button').forEach(function (button) {
+      button.classList.toggle('is-active', button.getAttribute('data-engine') === engine);
+    });
+    var input = $('#navSearchInput');
+    if (input) input.placeholder = NAV_ENGINES[engine].placeholder;
+  }
+
+  function openNavCenter() {
+    disarmDevAccess();
+    if (runtime.activeSheet) closeSheet(true);
+    renderNavLinks();
+    setNavEngine(runtime.navEngine);
+    $('#navCenter').hidden = false;
+    $('#navCenter').scrollTop = 0;
+    updateBodyLock();
+    window.setTimeout(function () {
+      var close = $('#navCenterClose');
+      if (close) close.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function closeNavCenter() {
+    if ($('#navCenter').hidden) return;
+    $('#navCenter').hidden = true;
+    updateBodyLock();
+    var brand = $('.brand');
+    if (brand) {
+      try { brand.focus({ preventScroll: true }); } catch (err) { /* noop */ }
+    }
+  }
+
+  function submitNavSearch() {
+    var input = $('#navSearchInput');
+    var query = (input.value || '').trim();
+    if (!query) {
+      input.focus();
+      return;
+    }
+    var engine = NAV_ENGINES[runtime.navEngine] || NAV_ENGINES.bing;
+    window.open(engine.url + encodeURIComponent(query), '_blank', 'noopener,noreferrer');
+  }
+
+  function armDevAccess() {
+    runtime.devArmed = true;
+    runtime.devTaps = 0;
+    $('#brandMark').classList.add('is-armed');
+    haptic([10, 26, 10]);
+    window.clearTimeout(runtime.devDisarmTimer);
+    runtime.devDisarmTimer = window.setTimeout(disarmDevAccess, 8000);
+  }
+
+  function disarmDevAccess() {
+    runtime.devArmed = false;
+    runtime.devTaps = 0;
+    window.clearTimeout(runtime.devDisarmTimer);
+    window.clearTimeout(runtime.devTapTimer);
+    runtime.devDisarmTimer = null;
+    runtime.devTapTimer = null;
+    var mark = $('#brandMark');
+    if (mark) mark.classList.remove('is-armed');
+  }
+
+  function bindDevAccess() {
+    var mark = $('#brandMark');
+    var sub = $('#brandSub');
+    var brand = $('.brand');
+    if (!mark || !sub || !brand) return;
+
+    brand.addEventListener('click', function (event) {
+      if (runtime.suppressBrandClick) {
+        runtime.suppressBrandClick = false;
+        if (!event.target.closest || !event.target.closest('#brandSub')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+      }
+      if (!runtime.devArmed || !event.target.closest || !event.target.closest('#brandSub')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      runtime.devTaps++;
+      haptic(5);
+      window.clearTimeout(runtime.devTapTimer);
+      runtime.devTapTimer = window.setTimeout(function () { runtime.devTaps = 0; }, 1500);
+      if (runtime.devTaps >= 3) {
+        disarmDevAccess();
+        openNavCenter();
+      }
+    }, true);
+
+    mark.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      runtime.devLongPressed = false;
+      window.clearTimeout(runtime.devLongPressTimer);
+      runtime.devLongPressTimer = window.setTimeout(function () {
+        runtime.devLongPressed = true;
+        armDevAccess();
+      }, 2600);
+    });
+
+    function endPress() {
+      window.clearTimeout(runtime.devLongPressTimer);
+      runtime.devLongPressTimer = null;
+      if (runtime.devLongPressed) {
+        runtime.suppressBrandClick = true;
+        window.setTimeout(function () { runtime.suppressBrandClick = false; }, 500);
+        runtime.devLongPressed = false;
+      }
+    }
+
+    mark.addEventListener('pointerup', endPress);
+    mark.addEventListener('pointercancel', endPress);
+    mark.addEventListener('pointerleave', function () {
+      window.clearTimeout(runtime.devLongPressTimer);
+      runtime.devLongPressTimer = null;
+    });
+    mark.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+    mark.addEventListener('dragstart', function (event) { event.preventDefault(); });
+  }
+
   function handleGlobalKeydown(event) {
+    if (!$('#navCenter').hidden) {
+      if (event.key === 'Escape') {
+        closeNavCenter();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'Tab') {
+        var nav = $('#navCenter');
+        var navFocusable = $$('button, input, a[href], [tabindex="0"]', nav).filter(function (el) {
+          return !el.disabled && el.offsetParent !== null;
+        });
+        if (!navFocusable.length) return;
+        var nf = navFocusable[0];
+        var nl = navFocusable[navFocusable.length - 1];
+        if (event.shiftKey && document.activeElement === nf) {
+          event.preventDefault();
+          nl.focus();
+        } else if (!event.shiftKey && document.activeElement === nl) {
+          event.preventDefault();
+          nf.focus();
+        }
+      }
+      return;
+    }
     if (event.key === 'Escape') {
       if (runtime.activeSheet) { closeSheet(false); event.preventDefault(); return; }
       if (!$('#summaryScreen').hidden) { closeSummary(); event.preventDefault(); return; }
@@ -2188,6 +2388,7 @@
     setupConfetti();
     bindCardGestures();
     bindEvents();
+    bindDevAccess();
     renderSettings();
     var initial = (location.hash || '').replace('#', '');
     if (['home', 'library', 'achievements'].indexOf(initial) < 0) initial = 'home';

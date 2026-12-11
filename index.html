@@ -127,10 +127,10 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" data-nav="home" aria-label="回到今日">
-        <span class="brand-mark" aria-hidden="true">
+        <span class="brand-mark" id="brandMark" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path d="M8 12.5C8 9.5 10.5 8 13.2 8h13.6C29.5 8 32 9.5 32 12.5v17c0 2.3-1.7 3.5-4 3.5H12c-2 0-4-1.3-4-3.5v-17z" fill="#20263d"/><path d="M13 27V17.3c0-2.1 2-3.5 4.4-2.3l2.4 1.2 2.4-1.2c2.4-1.2 4.4.2 4.4 2.3V27c-2.6-1.2-4.6-1.2-6.8 0-2.2-1.2-4.2-1.2-6.8 0z" fill="#fff6e8"/><path d="M20 18v9" stroke="#ff6f59" stroke-width="2" stroke-linecap="round"/><circle cx="30.5" cy="9.5" r="5.5" fill="#ffc857"/></svg>
         </span>
-        <span class="brand-word">词跃<span class="brand-sub">CET</span></span>
+        <span class="brand-word">词跃<span class="brand-sub" id="brandSub">CET</span></span>
       </a>
       <div class="top-actions">
         <button class="streak-pill" id="streakChip" type="button" aria-label="查看连续学习天数" data-nav="achievements">
@@ -656,6 +656,46 @@
     <div class="sheet-tip" id="sheetTip" hidden><span>记忆钩子</span><p id="sheetTipText"></p></div>
     <button class="primary-button sheet-study-button" id="sheetStudyBtn" type="button">加入今日复习 <svg class="icon"><use href="#i-arrow"/></svg></button>
   </aside>
+
+  <!-- 开发者导航中心：运行时通过隐藏手势打开 -->
+  <section class="nav-center" id="navCenter" role="dialog" aria-modal="true" aria-labelledby="navCenterTitle" hidden>
+    <div class="nav-center-shell">
+      <header class="nav-center-head">
+        <div>
+          <span class="section-kicker">DEVELOPER DOCK</span>
+          <h2 id="navCenterTitle">网页导航中心</h2>
+          <p>开发者快捷入口。链接会在新标签页打开。</p>
+        </div>
+        <button class="nav-center-close" id="navCenterClose" type="button" aria-label="关闭导航中心"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="nav-search-card">
+        <div class="nav-engine-tabs" id="navEngineTabs" role="group" aria-label="选择搜索引擎">
+          <button type="button" data-engine="bing" class="is-active">Bing</button>
+          <button type="button" data-engine="baidu">百度</button>
+          <button type="button" data-engine="bilibili">B 站</button>
+        </div>
+        <form class="nav-search-form" id="navSearchForm">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="navSearchInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="用 Bing 搜索网页…" aria-label="搜索内容" />
+          <button type="submit">前往 <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </form>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-head">
+          <span>常用站点</span>
+          <small>12 个快捷入口</small>
+        </div>
+        <div class="nav-grid" id="navGrid"></div>
+      </div>
+
+      <footer class="nav-center-foot">
+        <span><svg class="icon"><use href="#i-spark"/></svg> 开发者隐藏面板</span>
+        <span>链接仅作快捷跳转，不收集数据</span>
+      </footer>
+    </div>
+  </section>
 
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
   <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
