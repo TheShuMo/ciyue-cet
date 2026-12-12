@@ -14,12 +14,12 @@
       document.documentElement.classList.add('perf-mode');
     }
   </script>
-  <meta name="description" content="词跃 CET：3,940 个四六级大纲词（已剔除高中词汇），触屏滑动记忆、智能复习、闯关与轻量激励。" />
+  <meta name="description" content="词跃 CET 金币头像版：3,940 个四六级大纲词，触屏记忆、每日打卡、金币与 QuAn_ 明日方舟头像商店。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="词跃 CET" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>词跃 CET · 四六级单词</title>
+  <title>词跃 CET · 四六级单词与 QuAn 头像</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="alternate icon" href="favicon.ico" sizes="any" />
@@ -93,6 +93,15 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.4 2"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.2"/>
+      <path d="M12 7.2l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5L12 7.2z"/>
+    </symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24">
+      <path d="M4.5 9.5h15l-1.2 10.2H5.7L4.5 9.5z"/>
+      <path d="M8.2 9.5V7a3.8 3.8 0 0 1 7.6 0v2.5"/>
+      <path d="M9 14.2c.8.8 1.8 1.2 3 1.2s2.2-.4 3-1.2"/>
+    </symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9A7.5 7.5 0 0 1 19.6 7M18 15a7.5 7.5 0 0 1-13.6 2"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24">
@@ -133,6 +142,10 @@
         <span class="brand-word">词跃<span class="brand-sub" id="brandSub">CET</span></span>
       </a>
       <div class="top-actions">
+        <button class="coin-pill" id="coinChip" type="button" data-nav="shop" aria-label="金币余额，打开头像商店">
+          <span class="coin-pill-icon"><svg class="icon"><use href="#i-coin"/></svg></span>
+          <span class="coin-pill-count"><b id="coinCount">0</b><small>金币</small></span>
+        </button>
         <button class="streak-pill" id="streakChip" type="button" aria-label="查看连续学习天数" data-nav="achievements">
           <svg class="icon icon-flame"><use href="#i-flame"/></svg>
           <span><b id="streakCount">0</b><small>天</small></span>
@@ -140,6 +153,9 @@
         <button class="level-pill" id="levelChip" type="button" data-nav="achievements" aria-label="查看等级与成就">
           <span class="level-dot" id="levelDot">Lv.1</span>
           <span class="level-pill-name" id="levelName">初来乍到</span>
+        </button>
+        <button class="avatar-button" id="topAvatarBtn" type="button" data-nav="shop" aria-label="头像商店">
+          <span class="top-avatar" id="topAvatar"></span>
         </button>
         <button class="icon-button" id="settingsBtn" type="button" aria-label="设置">
           <svg class="icon"><use href="#i-gear"/></svg>
@@ -240,6 +256,28 @@
           </div>
         </div>
 
+        <section class="coin-reward-strip" aria-labelledby="checkinTitle">
+          <div class="wallet-block">
+            <span class="wallet-coin"><svg class="icon"><use href="#i-coin"/></svg></span>
+            <div class="wallet-copy">
+              <span class="section-kicker">MY COINS</span>
+              <div class="wallet-number"><b id="homeCoins">0</b><small>金币</small></div>
+              <span class="wallet-today" id="todayCoinsEarned">今日做题 +0</span>
+            </div>
+          </div>
+          <div class="checkin-block">
+            <div class="checkin-title-row">
+              <h2 id="checkinTitle">每日打卡</h2>
+              <span class="checkin-streak" id="checkinStreak">连续 0 天</span>
+            </div>
+            <p id="checkinHint">每天来打个卡，金币和连续奖励一起拿。</p>
+          </div>
+          <div class="reward-actions">
+            <button class="primary-button checkin-button" id="checkinBtn" type="button"><span id="checkinLabel">打卡 +20</span></button>
+            <button class="text-button" type="button" data-nav="shop">头像商店 <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </section>
+
         <section class="mode-section" aria-labelledby="modeTitle">
           <div class="section-heading">
             <div><span class="section-kicker">PICK A MODE</span><h2 id="modeTitle">换一种方式记单词</h2></div>
@@ -274,7 +312,7 @@
               <span class="panel-tag" id="questDoneTag">0/3</span>
             </div>
             <div class="quest-list" id="questList"></div>
-            <p class="quest-note">完成任务会自动领取 XP，不用手动领取。</p>
+            <p class="quest-note">每日任务奖励自动到账，每项每天限一次。</p>
           </section>
 
           <section class="panel streak-panel" aria-labelledby="streakTitle">
@@ -338,6 +376,64 @@
         </div>
       </section>
 
+
+      <!-- ══════════════ 商店 ══════════════ -->
+      <section class="view view-shop" id="view-shop" aria-labelledby="shopTitle" hidden>
+        <div class="page-heading shop-heading">
+          <div>
+            <span class="section-kicker">QUAN COLLECTION</span>
+            <h1 id="shopTitle">明日方舟头像商店</h1>
+            <p>用学习金币兑换精英二、皮肤和 QuAn 系列头像。</p>
+          </div>
+          <div class="shop-balance">
+            <span class="shop-balance-coin"><svg class="icon"><use href="#i-coin"/></svg></span>
+            <div><small>我的金币</small><b id="shopCoins">0</b></div>
+          </div>
+        </div>
+
+        <div class="shop-topline">
+          <div class="shop-checkin">
+            <span class="shop-checkin-icon"><svg class="icon"><use href="#i-coin"/></svg></span>
+            <div class="shop-checkin-copy">
+              <b id="shopCheckinTitle">每日打卡</b>
+              <p id="shopCheckinHint">每天打卡，连续天数越多奖励越高。</p>
+            </div>
+            <button class="secondary-button" id="shopCheckinBtn" type="button"><span id="shopCheckinLabel">打卡 +20</span></button>
+          </div>
+          <div class="shop-equipped">
+            <span class="shop-equipped-preview" id="shopEquippedPreview"></span>
+            <div><small>当前佩戴</small><b id="shopEquippedName">初曜</b></div>
+          </div>
+        </div>
+
+        <details class="wallet-ledger">
+          <summary>今日收支 <strong id="ledgerTotal"></strong></summary>
+          <div id="ledgerRows"></div>
+          <p>同一单词每天按最高档补差：模糊 1、认识或提示拼对 2、词义答对 3、独立拼对 4 金币。</p>
+        </details>
+        <div class="shop-note">
+          <svg class="icon"><use href="#i-spark"/></svg>
+          <span>QuAn 系列：<a href="https://www.bilibili.com/read/cv15538807" target="_blank" rel="noopener noreferrer">QuAn_</a> · Bilibili 专栏。精英二及皮肤图源：PRTS。版权归各自权利人，仅供学习交流，禁止商用。</span>
+        </div>
+
+        <div class="shop-section-head">
+          <div><span class="section-kicker">COLLECTION</span><h2>头像收藏</h2></div>
+          <span id="shopOwnedCount"></span>
+        </div>
+        <div class="avatar-filters">
+          <select id="avatarGroup" aria-label="头像分类">
+            <option value="">全部头像</option><option value="owned">已拥有</option>
+            <option value="6">精英二 · 6星</option><option value="5">精英二 · 5星</option>
+            <option value="4">精英二 · 4星</option><option value="0">皮肤</option><option value="quan">QuAn</option>
+          </select>
+          <input type="search" id="avatarSearch" placeholder="搜索干员或头像" aria-label="搜索干员或头像">
+        </div>
+        <div class="avatar-grid" id="avatarGrid"></div>
+        <p id="avatarEmpty" class="shop-footnote" hidden>没有匹配的头像，请更换分类或关键词。</p>
+        <button id="avatarMore" type="button" hidden>加载更多</button>
+        <p class="shop-footnote">金币会在本机保存；换设备不会同步。每日 0 点重置打卡状态。</p>
+      </section>
+
       <!-- ══════════════ 成就 ══════════════ -->
       <section class="view view-achievements" id="view-achievements" aria-labelledby="achievementsTitle" hidden>
         <div class="page-heading achievements-heading">
@@ -366,8 +462,16 @@
         <section class="panel badge-panel" aria-labelledby="badgeTitle">
           <div class="panel-heading">
             <div><span class="section-kicker">BADGES</span><h2 id="badgeTitle">成就徽章</h2></div>
-            <span class="panel-tag" id="badgeCount">0/12</span>
+            <span class="panel-tag" id="badgeCount"></span>
           </div>
+          <div class="badge-tabs" role="group" aria-label="成就分类">
+            <button type="button" data-medals="全部">全部</button>
+            <button type="button" data-medals="词汇">词汇</button>
+            <button type="button" data-medals="坚持">坚持</button>
+            <button type="button" data-medals="挑战">挑战</button>
+            <button type="button" data-medals="收藏">收藏</button>
+          </div>
+          <p id="nextMedal" aria-live="polite"></p>
           <div class="badge-grid" id="badgeGrid"></div>
         </section>
 
@@ -394,6 +498,7 @@
     <nav class="tabbar" aria-label="主导航">
       <button type="button" class="tab-item is-active" data-nav="home"><span class="tab-icon"><svg class="icon"><use href="#i-home"/></svg></span><span>今日</span></button>
       <button type="button" class="tab-item" data-nav="library"><span class="tab-icon"><svg class="icon"><use href="#i-library"/></svg></span><span>词库</span></button>
+      <button type="button" class="tab-item" data-nav="shop"><span class="tab-icon"><svg class="icon"><use href="#i-shop"/></svg></span><span>商店</span></button>
       <button type="button" class="tab-item" data-nav="achievements"><span class="tab-icon"><svg class="icon"><use href="#i-trophy"/></svg></span><span>成就</span></button>
       <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
     </nav>
@@ -457,7 +562,7 @@
           <p class="rating-label">这个词，你记得怎么样？</p>
           <div class="rating-buttons">
             <button class="rating-button rate-again" type="button" data-rating="again"><span class="rate-icon">↺</span><span><b>忘了</b><small>10 分钟后再见</small></span></button>
-            <button class="rating-button rate-fuzzy" type="button" data-rating="fuzzy"><span class="rate-icon">≈</span><span><b>有点模糊</b><small>明天再巩固</small></span></button>
+            <button class="rating-button rate-fuzzy" type="button" data-rating="fuzzy"><span class="rate-icon">≈</span><span><b>有点模糊</b><small id="fuzzyInterval">明天再巩固</small></span></button>
             <button class="rating-button rate-know" type="button" data-rating="know"><span class="rate-icon">✓</span><span><b>认识</b><small id="knowInterval">2 天后复习</small></span></button>
           </div>
         </div>
@@ -569,6 +674,7 @@
       <p class="summary-sub" id="summarySub">记忆正在悄悄长出来。</p>
       <div class="summary-stats">
         <div><span>获得 XP</span><b id="summaryXp">+0</b></div>
+        <div><span>金币</span><b id="summaryCoins">+0</b></div>
         <div><span>答对/认识</span><b id="summaryCorrect">0</b></div>
         <div><span>用时</span><b id="summaryTime">0:00</b></div>
       </div>
@@ -578,6 +684,7 @@
         <svg class="icon"><use href="#i-flame"/></svg>
       </div>
       <div class="summary-badges" id="summaryBadges" hidden></div>
+      <button class="secondary-button" id="summaryRetry" type="button" hidden>重练薄弱词</button>
       <div class="summary-actions">
         <button class="primary-button big-button" id="summaryContinue" type="button">再练一组 <svg class="icon"><use href="#i-refresh"/></svg></button>
         <button class="secondary-button big-button" id="summaryHome" type="button">回到首页</button>
@@ -658,6 +765,17 @@
   </aside>
 
   <!-- 开发者导航中心：运行时通过隐藏手势打开 -->
+  <dialog id="devGate" aria-labelledby="devGateTitle">
+    <form id="devGateForm" autocomplete="off">
+      <h2 id="devGateTitle">开发者验证</h2>
+      <input id="devPassword" type="password" inputmode="numeric" aria-label="开发者密码" placeholder="请输入密码" aria-describedby="devGateError" autocomplete="off" required autofocus />
+      <p id="devGateError" role="alert"></p>
+      <div class="dev-gate-actions">
+        <button type="button" class="secondary-button" id="devCancel">取消</button>
+        <button type="submit" class="primary-button">验证</button>
+      </div>
+    </form>
+  </dialog>
   <section class="nav-center" id="navCenter" role="dialog" aria-modal="true" aria-labelledby="navCenterTitle" hidden>
     <div class="nav-center-shell">
       <header class="nav-center-head">
@@ -707,6 +825,7 @@
 
   <noscript><div class="noscript">请开启 JavaScript 后使用词跃 CET。</div></noscript>
   <script src="words.js"></script>
+  <script src="avatars.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

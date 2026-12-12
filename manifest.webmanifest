@@ -1,7 +1,7 @@
 {
-  "name": "词跃 CET · 四六级单词",
+  "name": "词跃 CET · 金币头像版",
   "short_name": "词跃 CET",
-  "description": "3,940 个四六级大纲词，已剔除高中词汇。触屏记忆、智能复习、闯关与轻量激励。",
+  "description": "3,940 个四六级大纲词，触屏记忆、每日打卡、金币与 QuAn_ 明日方舟头像商店。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",

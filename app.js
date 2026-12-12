@@ -48,21 +48,208 @@
     { name: '有道翻译', short: '译', note: '翻译 · 工具', url: 'https://fanyi.youdao.com/', color: '#cc4038' }
   ];
 
+
+  var AVATARS = [
+    { id: 'quan01', name: 'QuAn 01', role: '干员', rarity: 5, price: 0, code: 'QUAN-01', img: 'assets/avatars/q01.jpg' },
+    { id: 'quan02', name: 'QuAn 02', role: '干员', rarity: 5, price: 60, code: 'QUAN-02', img: 'assets/avatars/q02.jpg' },
+    { id: 'quan03', name: 'QuAn 03', role: '干员', rarity: 5, price: 80, code: 'QUAN-03', img: 'assets/avatars/q03.jpg' },
+    { id: 'quan04', name: 'QuAn 04', role: '干员', rarity: 5, price: 80, code: 'QUAN-04', img: 'assets/avatars/q04.jpg' },
+    { id: 'quan05', name: 'QuAn 05', role: '干员', rarity: 6, price: 120, code: 'QUAN-05', img: 'assets/avatars/q05.jpg' },
+    { id: 'quan06', name: 'QuAn 06', role: '干员', rarity: 5, price: 120, code: 'QUAN-06', img: 'assets/avatars/q06.jpg' },
+    { id: 'quan07', name: 'QuAn 07', role: '干员', rarity: 5, price: 140, code: 'QUAN-07', img: 'assets/avatars/q07.jpg' },
+    { id: 'quan08', name: 'QuAn 08', role: '干员', rarity: 6, price: 160, code: 'QUAN-08', img: 'assets/avatars/q08.jpg' },
+    { id: 'quan09', name: 'QuAn 09', role: '干员', rarity: 6, price: 180, code: 'QUAN-09', img: 'assets/avatars/q09.jpg' },
+    { id: 'quan10', name: 'QuAn 10', role: '干员', rarity: 5, price: 200, code: 'QUAN-10', img: 'assets/avatars/q10.jpg' },
+    { id: 'quan11', name: 'QuAn 11', role: '干员', rarity: 6, price: 220, code: 'QUAN-11', img: 'assets/avatars/q11.jpg' },
+    { id: 'quan12', name: 'QuAn 12', role: '干员', rarity: 6, price: 240, code: 'QUAN-12', img: 'assets/avatars/q12.jpg' }
+  ];
+  window.ARK_AVATARS.forEach(function (item) {
+    AVATARS.push({
+      id: 'ark' + item.key, name: item.name, rarity: item.rank || 6,
+      role: item.rank ? '精英二' : '皮肤', group: String(item.rank),
+      price: {4: 80, 5: 120, 6: 180, 0: 240}[item.rank],
+      code: item.rank ? 'E2' : 'SKIN', img: 'assets/avatars/ark/' + item.key + '.png'
+    });
+  });
+  var shopLimit = 24;
+  var avatarSeq = 0;
+
+  function getAvatarById(id) {
+    for (var i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
+    return AVATARS[0];
+  }
+  function equippedAvatar() { return getAvatarById(state.profile.avatar || 'quan01'); }
+
+  function renderAvatarSVG(av, decorative) {
+    if (av.img) {
+      return '<img class="avatar-img" src="' + av.img + '" alt="' + (decorative ? '' : av.role + '：' + av.name) + '" draggable="false" loading="lazy" decoding="async"' + (decorative ? ' aria-hidden="true"' : '') + '>';
+    }
+    var uid = 'av' + (++avatarSeq);
+    var ink = '#20263d';
+    var bgId = uid + 'bg';
+    var hairId = uid + 'hair';
+    var feature = av.feature;
+    var style = av.style;
+    var back = '';
+    var front = '';
+
+    if (feature === 'halo') {
+      back += '<ellipse cx="100" cy="30" rx="31" ry="8" fill="none" stroke="' + av.accent + '" stroke-width="4" opacity=".9"/>' +
+        '<ellipse cx="100" cy="30" rx="31" ry="8" fill="none" stroke="#fff9ed" stroke-width="1.5" opacity=".55"/>';
+    }
+    if (feature === 'cat' || feature === 'wolf') {
+      var earY = feature === 'wolf' ? 26 : 29;
+      back += '<path d="M61 65 L49 ' + earY + ' L88 47 Z" fill="' + av.hair + '" stroke="' + ink + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+        '<path d="M139 65 L151 ' + earY + ' L112 47 Z" fill="' + av.hair + '" stroke="' + ink + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+        '<path d="M61 59 L55 ' + (earY + 10) + ' L78 49 Z" fill="' + av.accent + '" opacity=".65"/>' +
+        '<path d="M139 59 L145 ' + (earY + 10) + ' L122 49 Z" fill="' + av.accent + '" opacity=".65"/>';
+      if (feature === 'wolf') {
+        back += '<path d="M57 59 L48 49 L62 49 Z" fill="' + av.hair2 + '" opacity=".7"/><path d="M143 59 L152 49 L138 49 Z" fill="' + av.hair2 + '" opacity=".7"/>';
+      }
+    }
+    if (feature === 'horns') {
+      back += '<path d="M68 58 C55 43 56 24 67 15 C69 32 77 43 83 52 Z" fill="' + av.accent + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M132 58 C145 43 144 24 133 15 C131 32 123 43 117 52 Z" fill="' + av.accent + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M68 52 C61 39 61 29 68 22" fill="none" stroke="#fff9ed" stroke-width="1.4" opacity=".45"/>' +
+        '<path d="M132 52 C139 39 139 29 132 22" fill="none" stroke="#fff9ed" stroke-width="1.4" opacity=".45"/>';
+    }
+    if (feature === 'hood') {
+      back += '<path d="M49 132 C44 78 66 50 100 50 C134 50 156 78 151 132 L132 117 C132 84 120 68 100 68 C80 68 68 84 68 117 Z" fill="' + av.jacket + '" stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+        '<path d="M67 113 C68 88 78 75 100 75 C122 75 132 88 133 113" fill="none" stroke="' + av.accent + '" stroke-width="1.6" opacity=".45"/>';
+    }
+    if (feature === 'antenna') {
+      back += '<path d="M142 58 L157 40" fill="none" stroke="' + av.accent + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="159" cy="37" r="4.5" fill="' + av.accent + '" stroke="' + ink + '" stroke-width="2"/>' +
+        '<circle cx="159" cy="37" r="1.8" fill="#fff9ed"/>';
+    }
+
+    if (feature === 'visor') {
+      front += '<path d="M62 91 H138 L133 112 H67 Z" fill="' + av.accent + '" opacity=".18" stroke="' + av.accent + '" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M73 103 H127" stroke="' + av.accent + '" stroke-width="2" opacity=".85"/>' +
+        '<circle cx="82" cy="103" r="2.4" fill="' + av.accent + '"/><circle cx="118" cy="103" r="2.4" fill="' + av.accent + '"/>';
+    }
+    if (feature === 'mask') {
+      front += '<path d="M76 117 C85 124 115 124 124 117 L120 136 C112 142 88 142 80 136 Z" fill="' + av.jacket + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M88 130 H112 M92 136 H108" stroke="' + av.accent + '" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>';
+    }
+    if (feature === 'beret') {
+      front += '<path d="M60 63 C72 41 95 32 113 37 C126 41 136 50 141 63 C115 57 85 57 60 63 Z" fill="' + av.accent + '" stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+        '<path d="M100 39 L96 28" stroke="' + ink + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="95" cy="26" r="3.2" fill="' + av.accent + '" stroke="' + ink + '" stroke-width="2"/>';
+    }
+
+    var hairBack;
+    if (style === 'long') {
+      hairBack = '<path d="M58 145 C52 96 62 51 100 51 C138 51 148 96 142 145 C134 132 132 114 131 103 C128 122 120 133 110 140 C99 146 82 143 74 134 C66 124 65 112 69 100 C67 116 65 130 58 145 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+    } else if (style === 'short') {
+      hairBack = '<path d="M62 100 C57 66 76 46 100 46 C124 46 143 66 138 100 C132 87 126 78 116 73 C102 79 86 79 72 73 C66 82 62 90 62 100 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+    } else if (style === 'side') {
+      hairBack = '<path d="M59 123 C54 84 65 48 101 48 C132 48 146 70 144 100 C140 124 133 139 124 147 C132 128 133 111 130 98 C123 104 113 107 100 107 C83 107 70 103 62 95 C64 108 64 118 59 123 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+    } else {
+      hairBack = '<path d="M61 110 C56 72 74 49 100 49 C126 49 144 72 139 110 C134 96 130 86 124 79 C108 84 88 84 72 79 C66 88 63 98 61 110 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+    }
+
+    var fringe;
+    if (style === 'long') {
+      fringe = '<path d="M65 86 C69 61 82 48 101 48 C117 48 130 58 136 76 C124 73 114 66 108 57 C102 69 86 79 65 86 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M66 82 C64 105 65 124 70 139" fill="none" stroke="' + av.hair2 + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M134 82 C136 105 135 124 130 139" fill="none" stroke="' + av.hair2 + '" stroke-width="7" stroke-linecap="round"/>';
+    } else if (style === 'short') {
+      fringe = '<path d="M65 84 C72 59 88 47 107 50 C122 52 132 63 136 82 C124 80 114 74 108 67 C100 77 85 83 65 84 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M73 63 C82 55 93 53 103 56" fill="none" stroke="' + av.hair2 + '" stroke-width="3" stroke-linecap="round" opacity=".8"/>';
+    } else if (style === 'side') {
+      fringe = '<path d="M64 85 C70 60 85 47 106 48 C123 49 134 61 138 79 C121 77 109 71 102 61 C96 73 82 82 64 85 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    } else {
+      fringe = '<path d="M65 86 C70 61 83 48 100 48 C117 48 131 61 136 84 C123 80 113 73 107 64 C101 76 86 84 65 86 Z" fill="url(#' + hairId + ')" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    }
+
+    var body = '<path d="M26 200 C31 170 51 153 77 146 L100 163 L123 146 C149 153 169 170 174 200 Z" fill="' + av.jacket + '" stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M78 147 L100 166 L122 147" fill="none" stroke="' + av.accent + '" stroke-width="2.2" opacity=".8"/>' +
+      '<path d="M100 169 V196" stroke="' + av.accent + '" stroke-width="1.5" opacity=".35"/>' +
+      '<path d="M55 188 L66 162 M145 188 L134 162" stroke="' + av.accent + '" stroke-width="1.5" opacity=".22"/>' +
+      '<path d="M88 132 H112 V150 C104 155 96 155 88 150 Z" fill="' + av.skin + '" stroke="' + ink + '" stroke-width="2.6"/>';
+
+    var face = '<ellipse cx="100" cy="101" rx="37" ry="43" fill="' + av.skin + '" stroke="' + ink + '" stroke-width="3.2"/>' +
+      '<ellipse cx="64" cy="106" rx="6" ry="10" fill="' + av.skin + '" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<ellipse cx="136" cy="106" rx="6" ry="10" fill="' + av.skin + '" stroke="' + ink + '" stroke-width="2.2"/>';
+
+    var eyes = '<g>' +
+      '<path d="M70 91 C76 87 86 87 92 91" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M108 91 C114 87 124 87 130 91" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>' +
+      '<ellipse cx="81" cy="105" rx="9.2" ry="8.2" fill="#fffdf8" stroke="' + ink + '" stroke-width="2"/>' +
+      '<ellipse cx="119" cy="105" rx="9.2" ry="8.2" fill="#fffdf8" stroke="' + ink + '" stroke-width="2"/>' +
+      '<circle cx="83" cy="106" r="4.6" fill="' + av.eye + '"/><circle cx="121" cy="106" r="4.6" fill="' + av.eye + '"/>' +
+      '<circle cx="83.5" cy="106.5" r="2.2" fill="' + ink + '"/><circle cx="121.5" cy="106.5" r="2.2" fill="' + ink + '"/>' +
+      '<circle cx="81.5" cy="103.2" r="1.6" fill="#fff"/><circle cx="119.5" cy="103.2" r="1.6" fill="#fff"/>' +
+      '<ellipse cx="69" cy="116" rx="6" ry="3" fill="' + av.accent + '" opacity=".26"/><ellipse cx="131" cy="116" rx="6" ry="3" fill="' + av.accent + '" opacity=".26"/>' +
+      '<path d="M96 126 C99 129 103 129 106 126" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M99 118 L101 121" fill="none" stroke="' + ink + '" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>' +
+      '</g>';
+
+    var deco = '<path d="M0 158 L200 73 V200 H0 Z" fill="' + av.accent + '" opacity=".08"/>' +
+      '<path d="M0 38 H200 M0 164 H200" stroke="' + av.accent + '" stroke-width="1" opacity=".12"/>' +
+      '<circle cx="167" cy="45" r="23" fill="none" stroke="' + av.accent + '" opacity=".22"/>' +
+      '<circle cx="167" cy="45" r="10" fill="none" stroke="' + av.accent + '" opacity=".2"/>' +
+      '<path d="M13 17 H24 M13 17 V28 M187 183 H176 M187 183 V172" fill="none" stroke="' + av.accent + '" stroke-width="2" opacity=".5"/>' +
+      '<path d="M171 81 l2.4 6.3 6.3 2.4 -6.3 2.4 -2.4 6.3 -2.4-6.3 -6.3-2.4 6.3-2.4 2.4-6.3z" fill="' + av.accent + '" opacity=".55"/>';
+
+    return '<svg class="avatar-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"' + (decorative ? ' aria-hidden="true"' : ' role="img" aria-label="干员头像：' + av.name + '"') + '>' +
+      '<defs>' +
+      '<linearGradient id="' + bgId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + av.bg1 + '"/><stop offset="1" stop-color="' + av.bg2 + '"/></linearGradient>' +
+      '<linearGradient id="' + hairId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + av.hair + '"/><stop offset="1" stop-color="' + av.hair2 + '"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="200" height="200" fill="url(#' + bgId + ')"/>' + deco + back +
+      body + hairBack + face + fringe + eyes + front +
+      '</svg>';
+  }
+
+  function medal(id, group, emoji, name, desc, metric, target, reward) {
+    return { id: id, group: group, emoji: emoji, name: name, desc: desc, metric: metric, target: target, reward: reward };
+  }
   var BADGES = [
-    { id: 'first', emoji: '🌱', name: '第一颗种子', desc: '完成第 1 个单词', target: 1, unit: '词', metric: function () { return startedCount(); } },
-    { id: 'ten', emoji: '📖', name: '小试牛刀', desc: '累计学习 10 个单词', target: 10, unit: '词', metric: function () { return startedCount(); } },
-    { id: 'fifty', emoji: '🗺️', name: '词海初探', desc: '累计学习 50 个单词', target: 50, unit: '词', metric: function () { return startedCount(); } },
-    { id: 'hundred', emoji: '🏛️', name: '百词成塔', desc: '累计学习 100 个单词', target: 100, unit: '词', metric: function () { return startedCount(); } },
-    { id: 'streak3', emoji: '🔥', name: '火苗不熄', desc: '连续学习 3 天', target: 3, unit: '天', metric: function () { return getStreak(); } },
-    { id: 'streak7', emoji: '☀️', name: '一周有光', desc: '连续学习 7 天', target: 7, unit: '天', metric: function () { return getStreak(); } },
-    { id: 'streak30', emoji: '👑', name: '月度恒心', desc: '连续学习 30 天', target: 30, unit: '天', metric: function () { return getStreak(); } },
-    { id: 'combo10', emoji: '⚡', name: '十连超凡', desc: '单次学习达成 10 连击', target: 10, unit: '连击', metric: function () { return state.profile.bestCombo || 0; } },
-    { id: 'master25', emoji: '💎', name: '记忆结晶', desc: '掌握 25 个单词', target: 25, unit: '词', metric: function () { return masteredCount(); } },
-    { id: 'perfect', emoji: '🎯', name: '百发百中', desc: '完成一次满分词义闯关', target: 1, unit: '次', metric: function () { return state.profile.perfectQuiz || 0; } },
-    { id: 'cet6', emoji: '🚀', name: '六级探险家', desc: '学习 10 个六级词汇', target: 10, unit: '词', metric: function () { return startedCount(6); } },
-    { id: 'reviews100', emoji: '🧠', name: '复习达人', desc: '累计完成 100 次单词判断', target: 100, unit: '次', metric: function () { return state.profile.totalReviews || 0; } }
+    medal('first', '词汇', '🌱', '第一颗种子', '学习第 1 个词', 'started', 1, 5),
+    medal('ten', '词汇', '📖', '小试牛刀', '累计学习 10 词', 'started', 10, 10),
+    medal('fifty', '词汇', '🗺️', '词海初探', '累计学习 50 词', 'started', 50, 20),
+    medal('hundred', '词汇', '🏛️', '百词成塔', '累计学习 100 词', 'started', 100, 30),
+    medal('words500', '词汇', '📚', '五百词里程碑', '累计学习 500 词', 'started', 500, 60),
+    medal('words1000', '词汇', '🏔️', '千词之巅', '累计学习 1,000 词', 'started', 1000, 100),
+    medal('cet6', '词汇', '🚀', '六级探险家', '学习 10 个六级词', 'six', 10, 15),
+    medal('master25', '词汇', '💎', '记忆结晶', '掌握 25 词', 'mastered', 25, 40),
+    medal('master100', '词汇', '🏆', '融会贯通', '掌握 100 词', 'mastered', 100, 80),
+    medal('streak3', '坚持', '🔥', '火苗不熄', '连续学习 3 天', 'streak', 3, 15),
+    medal('streak7', '坚持', '☀️', '一周有光', '连续学习 7 天', 'streak', 7, 30),
+    medal('streak30', '坚持', '👑', '月度恒心', '连续学习 30 天', 'streak', 30, 100),
+    medal('checkin7', '坚持', '📅', '准时赴约', '连续打卡 7 天', 'checkin', 7, 20),
+    medal('days100', '坚持', '🌳', '积少成多', '累计学习 100 天', 'days', 100, 120),
+    medal('combo10', '挑战', '⚡', '十连超凡', '单局达成 10 连击', 'combo', 10, 10),
+    medal('perfect', '挑战', '🎯', '百发百中', '词义闯关满分 1 次', 'perfect', 1, 20),
+    medal('reviews100', '挑战', '🧠', '复习达人', '累计判断 100 次', 'reviews', 100, 20),
+    medal('quiz10', '挑战', '🏁', '闯关健将', '完成 10 次词义闯关', 'quiz', 10, 25),
+    medal('spell10', '挑战', '✍️', '笔下生花', '完成 10 次拼写挑战', 'spell', 10, 30),
+    medal('perfectSpell', '挑战', '🎓', '独立拼写', '无提示拼写满分 1 次', 'perfectSpell', 1, 30),
+    medal('shop1', '收藏', '🎨', '首次兑换', '兑换 1 款头像', 'owned', 1, 10),
+    medal('shop10', '收藏', '🖼️', '私人画廊', '兑换 10 款头像', 'owned', 10, 30),
+    medal('shop50', '收藏', '🎖️', '收藏达人', '兑换 50 款头像', 'owned', 50, 80),
+    medal('shop100', '收藏', '🏅', '百款典藏', '兑换 100 款头像', 'owned', 100, 120)
   ];
 
+  function badgeMetrics() {
+    var p = state.profile;
+    var metrics = {
+      started: 0, six: 0, mastered: 0, streak: Math.max(p.bestStreak, getStreak()),
+      checkin: p.checkin.streak, days: Object.values(state.activity).filter(function (d) { return d.count > 0; }).length,
+      reviews: p.totalReviews, combo: p.bestCombo, perfect: p.perfectQuiz, quiz: p.quizRuns,
+      spell: p.spellRuns, perfectSpell: p.perfectSpell, owned: new Set(p.ownedAvatars).size - 1
+    };
+    Object.keys(state.words).forEach(function (id) {
+      var word = WORD_BY_ID[id], progress = state.words[id];
+      if (!word || !progress || !progress.seen) return;
+      metrics.started++;
+      if (word.lv === 6) metrics.six++;
+      if (progress.box >= 5) metrics.mastered++;
+    });
+    return metrics;
+  }
   var $ = function (selector, root) { return (root || document).querySelector(selector); };
   var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
   var ICON = function (name, cls) {
@@ -125,6 +312,10 @@
       xp: 0,
       quizDone: 0,
       spellDone: 0,
+      coins: 0,
+      income: { study: 0, checkin: 0, quest: 0, badge: 0, legacy: 0 },
+      wordRewards: {},
+      spent: 0,
       bestCombo: 0,
       goalHit: false,
       quests: { goal: false, quiz: false, combo: false }
@@ -139,16 +330,24 @@
         sound: true,
         haptic: true,
         performance: true,
+        coins: 0,
+        totalCoinsEarned: 0,
+        ownedAvatars: ['quan01'],
+        avatar: 'quan01',
+        checkin: { lastDate: '', streak: 0 },
         xp: 0,
         totalReviews: 0,
         bestStreak: 0,
         bestCombo: 0,
         quizRuns: 0,
+        spellRuns: 0,
+        perfectSpell: 0,
         perfectQuiz: 0
       },
       words: {},
       activity: {},
       badges: {},
+      paidBadges: {},
       today: createToday()
     };
   }
@@ -164,8 +363,10 @@
       loaded.words = parsed.words && typeof parsed.words === 'object' ? parsed.words : {};
       loaded.activity = parsed.activity && typeof parsed.activity === 'object' ? parsed.activity : {};
       loaded.badges = parsed.badges && typeof parsed.badges === 'object' ? parsed.badges : {};
+      loaded.paidBadges = Object.assign({}, parsed.paidBadges || {});
       if (parsed.today && parsed.today.date === todayKey()) {
         loaded.today = Object.assign(createToday(), parsed.today);
+        if (!parsed.today.income) loaded.today.income.legacy = loaded.today.coins;
         loaded.today.wordIds = Object.assign({}, parsed.today.wordIds || {});
         loaded.today.quests = Object.assign({ goal: false, quiz: false, combo: false }, parsed.today.quests || {});
       } else {
@@ -173,6 +374,17 @@
       }
       loaded.profile.goal = [5, 10, 15, 20].indexOf(Number(loaded.profile.goal)) >= 0 ? Number(loaded.profile.goal) : 10;
       loaded.profile.level = Number(loaded.profile.level) === 6 ? 6 : 4;
+      loaded.profile.coins = Math.max(0, Number(loaded.profile.coins) || 0);
+      loaded.profile.totalCoinsEarned = Math.max(0, Number(loaded.profile.totalCoinsEarned) || 0);
+      if (!Array.isArray(loaded.profile.ownedAvatars)) loaded.profile.ownedAvatars = ['quan01'];
+      loaded.profile.ownedAvatars = loaded.profile.ownedAvatars.filter(function (id) {
+        return AVATARS.some(function (avatar) { return avatar.id === id; });
+      });
+      if (loaded.profile.ownedAvatars.indexOf('quan01') < 0) loaded.profile.ownedAvatars.unshift('quan01');
+      if (typeof loaded.profile.avatar !== 'string' || loaded.profile.ownedAvatars.indexOf(loaded.profile.avatar) < 0) loaded.profile.avatar = 'quan01';
+      if (!loaded.profile.checkin || typeof loaded.profile.checkin !== 'object') loaded.profile.checkin = { lastDate: '', streak: 0 };
+      loaded.profile.checkin.lastDate = loaded.profile.checkin.lastDate || '';
+      loaded.profile.checkin.streak = Math.max(0, Number(loaded.profile.checkin.streak) || 0);
       return loaded;
     } catch (err) {
       return base;
@@ -202,13 +414,26 @@
     devDisarmTimer: null,
     devTapTimer: null,
     suppressBrandClick: false,
-    lastBadges: []
+    badgeGroup: '全部'
   };
 
+  // A single answer can update the schedule, rewards and several achievements.
+  var savePending = false;
+  var saveFailed = false;
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) { /* storage can be unavailable */ }
+    if (savePending) return;
+    savePending = true;
+    queueMicrotask(function () {
+      savePending = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveFailed = false;
+      } catch (err) {
+        if (!saveFailed) toast('无法保存进度，请检查浏览器存储空间和权限。');
+        saveFailed = true;
+      }
+      if (runtime.summary) $('.summary-foot').textContent = saveFailed ? '进度未保存，请检查浏览器存储' : '学习记录已自动保存';
+    });
   }
   function ensureToday() {
     if (!state.today || state.today.date !== todayKey()) {
@@ -252,14 +477,6 @@
       return WORD_BY_ID[id] && state.words[id] && state.words[id].box >= 5;
     }).length;
   }
-  function dueWords(level) {
-    return WORDS.filter(function (word) {
-      if (level && word.lv !== level) return false;
-      return isDue(state.words[word.id]);
-    }).sort(function (a, b) {
-      return (state.words[a.id].due || 0) - (state.words[b.id].due || 0);
-    });
-  }
   function todayCount() { return Object.keys(state.today.wordIds).filter(function (id) { return !!WORD_BY_ID[id]; }).length; }
   function getLevel(xp) {
     return Math.floor((typeof xp === 'number' ? xp : state.profile.xp) / XP_PER_LEVEL) + 1;
@@ -292,16 +509,17 @@
   function wordStatus(word) {
     var p = state.words[word.id];
     if (!p || !p.seen) return { key: 'new', label: '未学习' };
-    if (p.box >= 5) return { key: 'mastered', label: '已掌握' };
     if (isDue(p)) return { key: 'due', label: '待复习' };
+    if (p.box >= 5) return { key: 'mastered', label: '已掌握' };
     return { key: 'learning', label: '学习中' };
   }
   function markWordToday(id) {
     ensureToday();
-    if (!state.today.wordIds[id]) state.today.wordIds[id] = true;
+    if (state.today.wordIds[id]) return;
+    state.today.wordIds[id] = true;
     var key = todayKey();
     if (!state.activity[key]) state.activity[key] = { count: 0, xp: 0 };
-    state.activity[key].count += 1;
+    state.activity[key].count = todayCount();
     updateBestStreak();
     saveState();
   }
@@ -329,6 +547,131 @@
     }
     return value;
   }
+
+  function checkinStatus() {
+    var today = todayKey();
+    var last = state.profile.checkin.lastDate || '';
+    var yesterday = dateKey(addDays(new Date(), -1));
+    var can = last !== today;
+    var nextStreak = can ? (last === yesterday ? (state.profile.checkin.streak || 0) + 1 : 1) : (state.profile.checkin.streak || 0);
+    var reward = 20 + Math.min(Math.max(nextStreak - 1, 0), 5) * 2;
+    var shownStreak = (last === today || last === yesterday) ? (state.profile.checkin.streak || 0) : 0;
+    return { can: can, nextStreak: nextStreak, reward: reward, shownStreak: shownStreak, last: last };
+  }
+
+  function updateTopAvatar() {
+    var holder = $('#topAvatar');
+    if (!holder) return;
+    var avatar = equippedAvatar();
+    if (holder.getAttribute('data-avatar') !== avatar.id) {
+      holder.innerHTML = renderAvatarSVG(avatar, true);
+      holder.setAttribute('data-avatar', avatar.id);
+    }
+  }
+
+  function updateWalletUI() {
+    var coins = state.profile.coins || 0;
+    var formatted = coins.toLocaleString('en-US');
+    ['#coinCount', '#homeCoins', '#shopCoins'].forEach(function (selector) {
+      var node = $(selector);
+      if (node) node.textContent = formatted;
+    });
+    var coinChip = $('#coinChip');
+    if (coinChip) coinChip.setAttribute('aria-label', '金币余额 ' + coins + '，打开头像商店');
+    var avatarBtn = $('#topAvatarBtn');
+    if (avatarBtn) avatarBtn.setAttribute('aria-label', '头像商店，当前佩戴 ' + equippedAvatar().name);
+    var todayCoins = $('#todayCoinsEarned');
+    if (todayCoins) todayCoins.textContent = '今日 +' + (state.today.coins || 0) + ' 金币';
+    updateTopAvatar();
+    var preview = $('#shopEquippedPreview');
+    if (preview) {
+      var avatar = equippedAvatar();
+      if (preview.getAttribute('data-avatar') !== avatar.id) {
+        preview.innerHTML = renderAvatarSVG(avatar, true);
+        preview.setAttribute('data-avatar', avatar.id);
+      }
+      var name = $('#shopEquippedName');
+      if (name) name.textContent = avatar.name;
+    }
+  }
+
+  function renderCheckinUI() {
+    var s = checkinStatus();
+    var labels = [$('#checkinLabel'), $('#shopCheckinLabel')];
+    var buttons = [$('#checkinBtn'), $('#shopCheckinBtn')];
+    labels.forEach(function (label) {
+      if (label) label.textContent = s.can ? '打卡 +' + s.reward : '今日已打卡';
+    });
+    buttons.forEach(function (button) {
+      if (!button) return;
+      button.disabled = !s.can;
+      button.classList.toggle('is-checkin-done', !s.can);
+    });
+    var coinChip = $('#coinChip');
+    if (coinChip) coinChip.classList.toggle('has-checkin', s.can);
+    var shopCheckinBtn = $('#shopCheckinBtn');
+    if (shopCheckinBtn) shopCheckinBtn.hidden = !s.can;
+    var streak = $('#checkinStreak');
+    if (streak) streak.textContent = '连续 ' + s.shownStreak + ' 天';
+    var hint;
+    if (!s.can) {
+      hint = '今天已打卡 · 连续 ' + s.shownStreak + ' 天 · 明天再来。';
+    } else if (s.last === dateKey(addDays(new Date(), -1))) {
+      hint = '连续 ' + s.shownStreak + ' 天，今天可领 +' + s.reward + ' 金币。';
+    } else if (s.shownStreak > 0) {
+      hint = '中断 1 天了，今天重新开始，可领 +20 金币。';
+    } else {
+      hint = '每天来打个卡，金币和连续奖励一起拿。';
+    }
+    var homeHint = $('#checkinHint');
+    if (homeHint) homeHint.textContent = hint;
+    var shopTitle = $('#shopCheckinTitle');
+    if (shopTitle) shopTitle.textContent = s.can ? '每日打卡' : '今日已打卡';
+    var shopHint = $('#shopCheckinHint');
+    if (shopHint) shopHint.textContent = s.can ? hint : '今天已打卡 · 连续 ' + s.shownStreak + ' 天，明天继续。';
+  }
+
+  function awardWord(id, value, origin) {
+    ensureToday();
+    var rewards = state.today.wordRewards;
+    var previous = rewards[id] || 0;
+    if (value <= previous) return 0;
+    rewards[id] = value;
+    return addCoins(value - previous, 'study', origin);
+  }
+
+  function addCoins(amount, source, origin) {
+    var value = Math.max(0, Math.round(amount || 0));
+    if (!value) return 0;
+    ensureToday();
+    state.profile.coins = (state.profile.coins || 0) + value;
+    state.profile.totalCoinsEarned = (state.profile.totalCoinsEarned || 0) + value;
+    state.today.coins = (state.today.coins || 0) + value;
+    state.today.income[source] += value;
+    saveState();
+    updateWalletUI();
+    if (origin) showCoinFloat(value, origin);
+    return value;
+  }
+
+  function doCheckin(origin) {
+    var s = checkinStatus();
+    if (!s.can) {
+      toast('今天已经打过卡了，明天再来。', { icon: '✓', duration: 1800 });
+      return;
+    }
+    state.profile.checkin = { lastDate: todayKey(), streak: s.nextStreak };
+    saveState();
+    addCoins(s.reward, 'checkin', origin);
+    checkBadges();
+    renderCheckinUI();
+    if (runtime.view === 'shop') renderShop();
+    haptic([12, 30, 12, 30, 20]);
+    Sound.goal();
+    celebrate(44);
+    toast('打卡成功 · 连续 ' + s.nextStreak + ' 天 +' + s.reward + ' 金币', { icon: '🪙', type: 'badge', duration: 3000 });
+  }
+
   function speak(word, button) {
     if (!('speechSynthesis' in window)) {
       toast('当前浏览器不支持语音朗读', { icon: '🔇' });
@@ -462,6 +805,23 @@
     document.body.appendChild(node);
     window.setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 900);
   }
+  function showCoinFloat(amount, element) {
+    if (!amount) return;
+    var node = document.createElement('div');
+    node.className = 'coin-float';
+    node.textContent = '+' + amount + ' 金币';
+    var x = window.innerWidth / 2;
+    var y = window.innerHeight * 0.48;
+    if (element && element.getBoundingClientRect) {
+      var rect = element.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 3 + 27;
+    }
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    document.body.appendChild(node);
+    window.setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 950);
+  }
 
   var confettiParticles = [];
   var confettiRaf = null;
@@ -553,6 +913,7 @@
   // ─────────────────────────────────────────────────────
   // Quests + badges
   // ─────────────────────────────────────────────────────
+  var QUEST_COINS = { goal: 20, quiz: 10, combo: 5 };
   function getQuestDefs() {
     return [
       { id: 'goal', title: '完成今日目标', desc: '学习 ' + state.profile.goal + ' 个单词', target: state.profile.goal, value: todayCount(), reward: 30 },
@@ -562,23 +923,25 @@
   }
   function checkQuests() {
     ensureToday();
+    state.today.goalHit = todayCount() >= state.profile.goal;
     var claimed = [];
     getQuestDefs().forEach(function (quest) {
       if (state.today.quests[quest.id]) return;
       if (quest.value < quest.target) return;
       state.today.quests[quest.id] = true;
       gainXP(quest.reward);
+      var coinReward = QUEST_COINS[quest.id];
+      addCoins(coinReward, 'quest');
       claimed.push(quest);
       if (quest.id === 'goal') {
-        state.today.goalHit = true;
         celebrate(110);
         Sound.goal();
         haptic([18, 50, 18, 50, 30]);
-        toast('今日目标达成！ +' + quest.reward + ' XP', { icon: '🎯', type: 'badge', duration: 3400 });
+        toast('今日目标达成！ +' + quest.reward + ' XP · +' + coinReward + ' 金币', { icon: '🎯', type: 'badge', duration: 3400 });
       } else {
         Sound.xp();
         haptic([10, 30, 10]);
-        toast('任务完成：' + quest.title + ' +' + quest.reward + ' XP', { icon: '✦', type: 'xp', duration: 2800 });
+        toast('任务完成：' + quest.title + ' +' + quest.reward + ' XP · +' + coinReward + ' 金币', { icon: '✦', type: 'xp', duration: 2800 });
       }
     });
     if (claimed.length) {
@@ -588,27 +951,29 @@
     }
     return claimed;
   }
-  function checkBadges() {
+  function checkBadges(migration) {
+    var metrics = badgeMetrics();
     var unlocked = [];
+    var total = 0;
     BADGES.forEach(function (badge) {
-      if (state.badges[badge.id]) return;
-      if (badge.metric() < badge.target) return;
-      state.badges[badge.id] = Date.now();
+      if (state.paidBadges[badge.id]) return;
+      if (!state.badges[badge.id] && !(metrics[badge.metric] >= badge.target)) return;
+      if (!state.badges[badge.id]) state.badges[badge.id] = Date.now();
+      state.paidBadges[badge.id] = badge.reward;
+      total += badge.reward;
       unlocked.push(badge);
-      toast('解锁成就「' + badge.name + '」', { icon: badge.emoji, type: 'badge', duration: 3400 });
-      Sound.goal();
-      celebrate(36);
-      haptic([12, 30, 12, 30, 18]);
     });
-    if (unlocked.length) {
-      saveState();
-      runtime.lastBadges = unlocked;
-      renderTop();
+    if (total) {
+      addCoins(total, 'badge');
+      var title = migration ? '历史成就补发' : unlocked.length === 1 ? '解锁「' + unlocked[0].name + '」' : '解锁 ' + unlocked.length + ' 枚徽章';
+      toast(title + ' · +' + total + ' 金币', { icon: unlocked[0].emoji, type: 'badge', duration: 3400 });
+      if (!migration) {
+        Sound.goal();
+        celebrate(36);
+        haptic([12, 30, 12, 30, 18]);
+      }
     }
     return unlocked;
-  }
-  function badgeValue(badge) {
-    try { return badge.metric(); } catch (err) { return 0; }
   }
 
   // ─────────────────────────────────────────────────────
@@ -624,10 +989,11 @@
     var todayXp = state.today.xp || 0;
     $('#floatXp').innerHTML = '<b>+' + todayXp + '</b> XP';
     $('#floatStreak').textContent = streak;
+    updateWalletUI();
   }
 
   function navigate(name, updateHash) {
-    var valid = ['home', 'library', 'achievements'];
+    var valid = ['home', 'library', 'shop', 'achievements'];
     if (valid.indexOf(name) < 0) name = 'home';
     runtime.view = name;
     $$('.view').forEach(function (view) { view.hidden = true; });
@@ -641,6 +1007,7 @@
     });
     if (name === 'home') renderHome();
     if (name === 'library') { runtime.libraryLimit = 60; renderLibrary(); }
+    if (name === 'shop') renderShop();
     if (name === 'achievements') renderAchievements();
     if (updateHash !== false) {
       try {
@@ -654,7 +1021,7 @@
 
   function applyRoute() {
     var hash = (location.hash || '').replace('#', '');
-    var target = ['home', 'library', 'achievements'].indexOf(hash) >= 0 ? hash : 'home';
+    var target = ['home', 'library', 'shop', 'achievements'].indexOf(hash) >= 0 ? hash : 'home';
     navigate(target, false);
   }
 
@@ -667,9 +1034,12 @@
     var goal = state.profile.goal;
     var count = todayCount();
     var remaining = Math.max(0, goal - count);
-    var due = dueWords(level).length;
-    var dueAll = dueWords().length;
-    var fresh = WORDS.filter(function (word) { return word.lv === level && !(state.words[word.id] && state.words[word.id].seen > 0); }).length;
+    state.today.goalHit = remaining === 0;
+    var pool = studyPool(level);
+    var due = pool.due.length;
+    var target = learnSize(remaining, due);
+    var reviews = Math.min(due, target);
+    var fresh = Math.min(pool.fresh.length, target - reviews);
     var streak = getStreak();
     var lvl = getLevel();
     var mastered = masteredCount();
@@ -701,22 +1071,20 @@
     $('#masteredCount').textContent = mastered;
     $('#masteredTotal').textContent = '/' + TOTAL.toLocaleString('en-US');
     $('#masteredNote').textContent = '已点亮 ' + (mastered / TOTAL * 100).toFixed(1) + '% 词库';
-    $('#dueCount').textContent = dueAll;
-    $('#dueNote').textContent = dueAll > 0 ? '按记忆曲线到期' : '今天没有到期单词';
+    $('#dueCount').textContent = due;
+    $('#dueNote').textContent = 'CET-' + level + (due ? ' · 已到期' : pool.nextDue ? ' · ' + relativeDue(pool.nextDue) : ' · 暂无到期词');
     $('#streakBig').textContent = streak;
     $('#floatStreak').textContent = streak;
 
-    $('#learnModeMeta').textContent = remaining > 0
-      ? fresh + ' 个新词待学' + (due ? ' · ' + due + ' 个复习' : '')
-      : '再练一组，巩固记忆';
-    $('#quizModeMeta').textContent = due ? '优先复习 ' + due + ' 个到期词' : '10 题 · 已学词优先';
-    $('#spellModeMeta').textContent = startedCount(level) > 0 ? '从学过的词里抽 8 个' : '8 个词 · 可听发音';
+    $('#learnModeMeta').textContent = '本组复习 ' + (target - fresh) + ' · 新词 ' + fresh;
+    $('#quizModeMeta').textContent = due ? '10 题 · 含 ' + Math.min(due, QUIZ_LENGTH) + ' 个到期词' : '10 题 · 已学词优先';
+    $('#spellModeMeta').textContent = due ? '8 词 · 含 ' + Math.min(due, SPELL_LENGTH) + ' 个到期词' : '8 个词 · 已学词优先';
 
     var startLabel = '开始今日学习';
-    if (state.today.goalHit) startLabel = '再练一组';
+    if (state.today.goalHit) startLabel = due ? '复习到期词 · ' + reviews + ' 词' : fresh ? '加练新词 · ' + fresh + ' 词' : '巩固已学词';
     else if (count > 0) startLabel = '继续学习 · 还差 ' + remaining + ' 词';
     $('#startLearningLabel').textContent = startLabel;
-    var estimate = Math.max(3, Math.ceil((Math.max(remaining, 5) * 0.45) + (due ? 1 : 0)));
+    var estimate = Math.max(1, Math.ceil(target * 0.45));
     $('#estimatedTime').textContent = '约 ' + estimate + ' 分钟';
 
     $$('.level-option').forEach(function (button) {
@@ -725,6 +1093,7 @@
     $('#heroScope').textContent = level === 4 ? '四级大纲词' : '六级大纲词';
 
     renderTop();
+    renderCheckinUI();
     renderQuestList();
     renderWeekStrip();
     renderPreviewBadges();
@@ -734,14 +1103,14 @@
     var defs = getQuestDefs();
     var done = 0;
     var html = defs.map(function (quest, index) {
-      var complete = !!state.today.quests[quest.id];
+      var complete = quest.value >= quest.target;
       if (complete) done++;
       var pct = Math.min(100, Math.round(quest.value / quest.target * 100));
       return '<div class="quest-item' + (complete ? ' is-done' : '') + '">' +
         '<span class="quest-check">' + (complete ? ICON('check') : (index + 1)) + '</span>' +
         '<div class="quest-copy"><b>' + quest.title + '</b><small>' + quest.desc + '</small>' +
         '<div class="quest-progress"><div class="progress-track"><span style="width:' + pct + '%"></span></div><span>' + Math.min(quest.value, quest.target) + '/' + quest.target + '</span></div></div>' +
-        '<span class="quest-reward">+' + quest.reward + ' XP</span></div>';
+        '<span class="quest-reward">' + (state.today.quests[quest.id] ? '已领取' : '+' + quest.reward + ' XP<br>+' + QUEST_COINS[quest.id] + ' 金币') + '</span></div>';
     }).join('');
     $('#questList').innerHTML = html;
     $('#questDoneTag').textContent = done + '/' + defs.length;
@@ -844,6 +1213,107 @@
     $('#libraryMoreCount').textContent = '已显示 ' + limit + ' / ' + list.length + ' 个单词';
   }
 
+
+  // ─────────────────────────────────────────────────────
+  // Avatar shop
+  // ─────────────────────────────────────────────────────
+  function renderShop() {
+    ensureToday();
+    var today = state.today;
+    var income = today.income;
+    $('#ledgerTotal').textContent = '收入 +' + today.coins + '　支出 ' + today.spent;
+    var rows = [['学习', income.study], ['打卡', income.checkin], ['任务', income.quest], ['成就', income.badge]];
+    if (income.legacy) rows.push(['更新前收入', income.legacy]);
+    $('#ledgerRows').innerHTML = rows.map(function (row) {
+      return '<span>' + row[0] + ' <b>+' + row[1] + '</b></span>';
+    }).join('');
+    var owned = state.profile.ownedAvatars || ['quan01'];
+    var current = equippedAvatar();
+    $('#shopCoins').textContent = (state.profile.coins || 0).toLocaleString('en-US');
+    $('#shopOwnedCount').textContent = '已拥有 ' + owned.length + ' / ' + AVATARS.length;
+    var equippedName = $('#shopEquippedName');
+    if (equippedName) equippedName.textContent = current.name;
+    renderCheckinUI();
+    updateWalletUI();
+    var group = $('#avatarGroup').value;
+    var query = $('#avatarSearch').value.trim().toLowerCase();
+    var matches = AVATARS.filter(function (av) {
+      var included = group === 'owned' ? owned.includes(av.id) : !group || group === (av.group || 'quan');
+      return included && av.name.toLowerCase().includes(query);
+    });
+    $('#avatarMore').hidden = matches.length <= shopLimit;
+    $('#avatarMore').textContent = '加载更多（' + Math.min(shopLimit, matches.length) + ' / ' + matches.length + '）';
+    $('#avatarEmpty').hidden = matches.length > 0;
+    $('#avatarGrid').innerHTML = matches.slice(0, shopLimit).map(function (avatar) {
+      var isOwned = owned.indexOf(avatar.id) >= 0;
+      var isEquipped = current.id === avatar.id;
+      var stars = '';
+      for (var i = 0; i < avatar.rarity; i++) stars += '★';
+      var action;
+      if (isEquipped) {
+        action = '<button class="avatar-action is-equipped" type="button" disabled>' + ICON('check') + ' 使用中</button>';
+      } else if (isOwned) {
+        action = '<button class="avatar-action is-owned" type="button" data-avatar-action="' + avatar.id + '">佩戴</button>';
+      } else {
+        action = '<button class="avatar-action is-buy' + ((state.profile.coins || 0) < avatar.price ? ' is-unaffordable' : '') + '" type="button" data-avatar-action="' + avatar.id + '" aria-label="购买 ' + avatar.name + '，' + avatar.price + ' 金币">' +
+          ICON('coin') + ' <span>' + avatar.price + '</span></button>';
+      }
+      return '<article class="avatar-card' + (isOwned ? ' is-owned' : ' is-locked') + (isEquipped ? ' is-equipped' : '') + '">' +
+        '<div class="avatar-art">' + renderAvatarSVG(avatar) +
+        '<span class="avatar-rarity">' + stars + '</span>' +
+        '<span class="avatar-role">' + avatar.role + '</span>' +
+        (isEquipped ? '<span class="avatar-owned-tag">佩戴中</span>' : isOwned ? '<span class="avatar-owned-tag">已拥有</span>' : '') +
+        '</div>' +
+        '<div class="avatar-meta"><div class="avatar-name"><b>' + avatar.name + '</b><small>' + avatar.code + ' · 明日方舟</small></div>' +
+        (isOwned ? '<span class="avatar-owned-label">' + (isEquipped ? '当前头像' : '已收藏') + '</span>' : '<span class="avatar-price-label">售价</span>') +
+        '</div>' +
+        action +
+        '</article>';
+    }).join('');
+  }
+
+  function handleAvatarAction(id, button) {
+    ensureToday();
+    var avatar = getAvatarById(id);
+    if (avatar.id !== id) return;
+    var owned = state.profile.ownedAvatars || [];
+    if (owned.indexOf(id) >= 0) {
+      state.profile.avatar = id;
+      saveState();
+      updateWalletUI();
+      renderShop();
+      Sound.correct();
+      haptic(9);
+      toast('已佩戴「' + avatar.name + '」', { icon: '✦', duration: 1700 });
+      return;
+    }
+    if ((state.profile.coins || 0) < avatar.price) {
+      var shortfall = avatar.price - (state.profile.coins || 0);
+      haptic([12, 30, 12]);
+      if (button) {
+        button.classList.remove('shake');
+        void button.offsetWidth;
+        button.classList.add('shake');
+        window.setTimeout(function () { button.classList.remove('shake'); }, 420);
+      }
+      toast('还差 ' + shortfall + ' 金币，先去做题或打卡吧。', { icon: '🪙', duration: 2200 });
+      return;
+    }
+    state.profile.coins -= avatar.price;
+    state.today.spent += avatar.price;
+    state.profile.ownedAvatars.push(id);
+    state.profile.avatar = id;
+    checkBadges();
+    saveState();
+    updateWalletUI();
+    renderShop();
+    Sound.goal();
+    haptic([14, 35, 14, 35, 24]);
+    celebrate(58);
+    toast('已解锁「' + avatar.name + '」并佩戴', { icon: '✦', type: 'badge', duration: 2600 });
+  }
+
+
   // ─────────────────────────────────────────────────────
   // Achievements
   // ─────────────────────────────────────────────────────
@@ -852,7 +1322,7 @@
     var xpNow = levelProgress();
     var mastered = masteredCount();
     var streak = getStreak();
-    var earnedCount = Object.keys(state.badges).length;
+    var earnedCount = BADGES.filter(function (b) { return state.badges[b.id]; }).length;
 
     $('#bigLevel').textContent = 'Lv.' + level;
     $('#bigLevelName').textContent = levelTitle(level);
@@ -865,17 +1335,26 @@
     $('#achReviews').textContent = state.profile.totalReviews || 0;
     $('#badgeCount').textContent = earnedCount + '/' + BADGES.length;
 
-    $('#badgeGrid').innerHTML = BADGES.map(function (badge) {
+    var metrics = badgeMetrics();
+    var visible = BADGES.filter(function (b) { return runtime.badgeGroup === '全部' || runtime.badgeGroup === b.group; });
+    $$('[data-medals]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.medals === runtime.badgeGroup));
+    });
+    var next = visible.filter(function (b) { return !state.badges[b.id]; }).sort(function (a, b) {
+      return metrics[b.metric] / b.target - metrics[a.metric] / a.target;
+    })[0];
+    $('#nextMedal').textContent = next ? '下一枚：' + next.name + ' · ' + next.desc + '（' + metrics[next.metric] + '/' + next.target + '）' : '已集齐 ' + visible.length + ' 枚徽章';
+    $('#badgeGrid').innerHTML = visible.map(function (badge) {
       var isEarned = !!state.badges[badge.id];
-      var value = Math.min(badge.metric(), badge.target);
+      var value = Math.min(metrics[badge.metric], badge.target);
       var pct = Math.min(100, Math.round(value / badge.target * 100));
       return '<div class="badge-card' + (isEarned ? ' is-earned' : '') + '">' +
         '<span class="badge-emoji">' + badge.emoji + '</span>' +
         '<div class="badge-copy"><b>' + badge.name + '</b><small>' + badge.desc + '</small>' +
         (isEarned
-          ? '<div class="badge-progress"><span>已获得</span></div>'
+          ? '<div class="badge-progress"><span>' + dateKey(new Date(state.badges[badge.id])) + '</span></div>'
           : '<div class="badge-progress"><div class="progress-track"><span style="width:' + pct + '%"></span></div><span>' + value + '/' + badge.target + '</span></div>') +
-        '</div></div>';
+        '<span class="medal-reward">' + (isEarned ? '已领 ' : '+') + badge.reward + ' 金币</span></div></div>';
     }).join('');
 
     var activity = state.activity || {};
@@ -920,56 +1399,50 @@
     }
     return copy;
   }
-  function interleave(first, second) {
-    var out = [];
-    var a = first.slice();
-    var b = second.slice();
-    while (a.length || b.length) {
-      if (a.length) out.push(a.shift());
-      if (b.length) out.push(b.shift());
-    }
-    return out;
-  }
-  function freshWords(level) {
-    return WORDS.filter(function (word) {
-      return word.lv === level && !(state.words[word.id] && state.words[word.id].seen > 0);
-    });
-  }
-  function practiceWords(level, exclude) {
-    var excluded = {};
-    (exclude || []).forEach(function (id) { excluded[id] = true; });
-    return WORDS.filter(function (word) {
-      if (word.lv !== level || excluded[word.id]) return false;
+  function studyPool(level) {
+    var pool = { due: [], fresh: [], practice: [], nextDue: 0 };
+    WORDS.forEach(function (word) {
+      if (word.lv !== level) return;
       var p = state.words[word.id];
-      return p && p.seen > 0;
-    }).sort(function (a, b) {
-      return (state.words[a.id].last || 0) - (state.words[b.id].last || 0);
+      if (!p || !p.seen) pool.fresh.push(word);
+      else if (isDue(p)) pool.due.push(word);
+      else {
+        pool.practice.push(word);
+        if (!pool.nextDue || p.due < pool.nextDue) pool.nextDue = p.due;
+      }
     });
+    return pool;
+  }
+
+  function learnSize(remaining, due) {
+    return remaining > 0 ? Math.min(12, remaining) : Math.min(12, due || 5);
+  }
+
+  function selectWords(pool, target, challenge) {
+    var chosen = pool.due.sort(function (a, b) {
+      return state.words[a.id].due - state.words[b.id].due;
+    }).slice(0, target);
+    var groups = challenge ? [pool.practice, pool.fresh] : [pool.fresh, pool.practice];
+    groups.forEach(function (group) {
+      if (chosen.length >= target) return;
+      var candidates = shuffle(group);
+      if (group === pool.practice) {
+        candidates.sort(function (a, b) {
+          var x = state.words[a.id], y = state.words[b.id];
+          return (x.last || 0) - (y.last || 0) || x.box - y.box;
+        });
+      }
+      chosen = chosen.concat(candidates.slice(0, target - chosen.length));
+    });
+    return chosen;
   }
 
   function buildLearnQueue() {
     ensureToday();
     var level = state.profile.level;
     var remaining = Math.max(0, state.profile.goal - todayCount());
-    var target = Math.min(12, Math.max(remaining, 5));
-    var due = dueWords(level);
-    var fresh = freshWords(level);
-    var allowNew = !state.today.goalHit && fresh.length > 0;
-    var reviewCount = Math.min(due.length, Math.max(2, Math.ceil(target * 0.45)));
-    var newCount = allowNew ? Math.min(fresh.length, Math.max(0, target - reviewCount)) : 0;
-    var selectedDue = shuffle(due).slice(0, reviewCount);
-    var selectedFresh = shuffle(fresh).slice(0, newCount);
-    var queue = interleave(selectedDue, selectedFresh);
-    var used = queue.map(function (word) { return word.id; });
-    if (queue.length < target) {
-      var filler = practiceWords(level, used);
-      queue = queue.concat(filler.slice(0, target - queue.length));
-    }
-    if (!queue.length) {
-      var anySeen = practiceWords(level, []);
-      queue = anySeen.slice(0, 5);
-    }
-    return queue.map(function (word) { return word.id; });
+    var pool = studyPool(level);
+    return selectWords(pool, learnSize(remaining, pool.due.length), false).map(function (word) { return word.id; });
   }
 
   function startLearn(customQueue) {
@@ -980,6 +1453,7 @@
       return;
     }
     runtime.learn = {
+      weak: [],
       queue: queue,
       idx: 0,
       revealed: false,
@@ -989,6 +1463,7 @@
       total: 0,
       xp: 0,
       xpBefore: state.profile.xp,
+      coinsBefore: state.profile.coins,
       start: Date.now(),
       timer: null,
       badgesBefore: Object.keys(state.badges)
@@ -1047,8 +1522,7 @@
     } else {
       $('#cardTip').hidden = true;
     }
-    var nextBox = Math.min(6, (p && p.box ? p.box : 0) + 1);
-    $('#knowInterval').textContent = INTERVALS[nextBox] + ' 天后复习';
+    renderIntervals(p);
 
     var card = $('#wordCard');
     card.classList.remove('is-revealed', 'is-dragging', 'drag-left', 'drag-right', 'is-exit-left', 'is-exit-right', 'is-exit-down');
@@ -1097,28 +1571,42 @@
     }
   }
 
-  function applyWordRating(id, rating) {
+  function renderIntervals(p) {
+    var now = Date.now();
+    $('#knowInterval').textContent = relativeDue(nextReview(p, 'know', now).due) + '复习';
+    $('#fuzzyInterval').textContent = relativeDue(nextReview(p, 'fuzzy', now).due) + '巩固';
+  }
+
+  function nextReview(progress, rating, now) {
+    var p = progress || {};
+    var box = p.box || 0;
+    var early = p.seen && p.due > now;
+    if (rating === 'again') return { box: 1, due: now + 10 * MS_MINUTE, relearning: true };
+    if (rating === 'fuzzy') {
+      return { box: Math.max(1, Math.min(4, box - 1)),
+        due: early ? Math.min(p.due, now + MS_DAY) : now + MS_DAY, relearning: true };
+    }
+    // Old saves used a ten-minute interval without an explicit relearning flag.
+    var retry = p.relearning || (p.relearning == null && box === 1 && p.last && p.due - p.last === 10 * MS_MINUTE);
+    if (early) return { box: box, due: p.due, relearning: !!retry };
+    var next = retry ? Math.max(1, box) : Math.min(6, box + 1);
+    return { box: next, due: now + INTERVALS[next] * MS_DAY, relearning: false };
+  }
+
+  function applyWordRating(id, rating, session) {
+    if (session && rating !== 'know') session.weak.push(id);
     var p = getProgress(id, true);
     var first = !p.seen;
     var now = Date.now();
-    if (rating === 'again') {
-      p.box = 1;
-      p.due = now + 10 * MS_MINUTE;
-      p.wrong = (p.wrong || 0) + 1;
-    } else if (rating === 'fuzzy') {
-      p.box = Math.max(1, p.box || 0);
-      p.due = now + MS_DAY;
-    } else {
-      p.box = Math.min(6, (p.box || 0) + 1);
-      p.due = now + INTERVALS[p.box] * MS_DAY;
-      p.correct = (p.correct || 0) + 1;
-    }
+    Object.assign(p, nextReview(p, rating, now));
+    if (rating === 'again') p.wrong = (p.wrong || 0) + 1;
+    if (rating === 'know') p.correct = (p.correct || 0) + 1;
     p.seen = (p.seen || 0) + 1;
     p.last = now;
     state.profile.totalReviews = (state.profile.totalReviews || 0) + 1;
     markWordToday(id);
     saveState();
-    return { first: first, nextBox: p.box, days: INTERVALS[p.box] || 1 };
+    return { first: first };
   }
 
   function rateLearn(rating, origin) {
@@ -1127,7 +1615,7 @@
     var word = currentLearnWord();
     if (!word) return;
     session.locked = true;
-    var result = applyWordRating(word.id, rating);
+    var result = applyWordRating(word.id, rating, session);
     session.total++;
     if (rating === 'know') {
       session.correct++;
@@ -1144,6 +1632,8 @@
     gainXP(xp);
     session.xp += xp;
     showXpFloat(xp, origin || $('#wordCard'));
+    var coinGain = rating === 'know' ? 2 : rating === 'fuzzy' ? 1 : 0;
+    if (coinGain) awardWord(word.id, coinGain, origin || $('#wordCard'));
     updateLearnCombo();
     if (rating === 'know') {
       Sound.correct();
@@ -1182,10 +1672,12 @@
     if (session.timer) { window.clearTimeout(session.timer); session.timer = null; }
     var data = {
       xp: Math.max(session.xp, state.profile.xp - session.xpBefore),
+      coins: Math.max(0, state.profile.coins - session.coinsBefore),
       correct: session.correct,
       total: session.total,
       time: Date.now() - session.start,
-      badgesBefore: session.badgesBefore
+      badgesBefore: session.badgesBefore,
+      weak: session.weak
     };
     runtime.learn = null;
     $('#learnScreen').hidden = true;
@@ -1310,39 +1802,16 @@
   }
 
   function buildQuizQuestions() {
-    var level = state.profile.level;
-    var pool = WORDS.filter(function (word) { return word.lv === level; });
-    var due = shuffle(dueWords(level)).slice(0, 4);
-    var seen = shuffle(pool.filter(function (word) {
-      var p = state.words[word.id];
-      return p && p.seen > 0 && !isDue(p);
-    })).slice(0, 5);
-    var fresh = shuffle(pool.filter(function (word) {
-      return !state.words[word.id] || !state.words[word.id].seen;
-    })).slice(0, 5);
-    var chosen = [];
-    var used = {};
-    due.concat(seen, fresh).forEach(function (word) {
-      if (used[word.id] || chosen.length >= QUIZ_LENGTH) return;
-      used[word.id] = true;
-      chosen.push(word);
-    });
-    if (chosen.length < QUIZ_LENGTH) {
-      shuffle(pool).forEach(function (word) {
-        if (used[word.id] || chosen.length >= QUIZ_LENGTH) return;
-        used[word.id] = true;
-        chosen.push(word);
-      });
-    }
-    chosen = shuffle(chosen).slice(0, QUIZ_LENGTH);
+    var pool = studyPool(state.profile.level);
+    var chosen = selectWords(pool, QUIZ_LENGTH, true);
+    var candidates = shuffle(pool.fresh.concat(pool.due, pool.practice));
+    var cursor = 0;
     return chosen.map(function (word) {
-      var unique = [];
-      shuffle(pool).forEach(function (candidate) {
-        if (candidate.id === word.id || candidate.m === word.m) return;
-        if (unique.indexOf(candidate.m) < 0) unique.push(candidate.m);
-      });
-      var distractors = unique.slice(0, 3);
-      var options = shuffle([word.m].concat(distractors)).map(function (meaning) {
+      var meanings = new Set([word.m]);
+      for (var i = 0; i < candidates.length && meanings.size < 4; i++) {
+        meanings.add(candidates[cursor++ % candidates.length].m);
+      }
+      var options = shuffle(Array.from(meanings)).map(function (meaning) {
         return { text: meaning, correct: meaning === word.m };
       });
       return { word: word, options: options };
@@ -1357,6 +1826,7 @@
       return;
     }
     runtime.quiz = {
+      weak: [],
       questions: questions,
       idx: 0,
       correct: 0,
@@ -1364,6 +1834,7 @@
       bestCombo: 0,
       xp: 0,
       xpBefore: state.profile.xp,
+      coinsBefore: state.profile.coins,
       answered: false,
       started: Date.now(),
       badgesBefore: Object.keys(state.badges)
@@ -1408,6 +1879,7 @@
   function selectQuizOption(index, button) {
     var quiz = runtime.quiz;
     if (!quiz || quiz.answered) return;
+    ensureToday();
     var question = quiz.questions[quiz.idx];
     var option = question.options[index];
     if (!option) return;
@@ -1431,7 +1903,7 @@
     } else {
       quiz.combo = 0;
     }
-    applyWordRating(question.word.id, isCorrect ? 'know' : 'again');
+    applyWordRating(question.word.id, isCorrect ? 'know' : 'again', quiz);
     var comboBonus = isCorrect ? Math.min(quiz.combo, 5) * 2 : 0;
     var xp = isCorrect ? 12 + comboBonus : 0;
     if (xp) {
@@ -1439,6 +1911,7 @@
       quiz.xp += xp;
       showXpFloat(xp, button);
     }
+    if (isCorrect) awardWord(question.word.id, 3, button);
     updateQuizCombo();
     $('#quizProgressBar').style.width = Math.round((quiz.idx + 1) / quiz.questions.length * 100) + '%';
     var feedback = $('#quizFeedback');
@@ -1469,7 +1942,7 @@
 
   function advanceQuiz() {
     var quiz = runtime.quiz;
-    if (!quiz) return;
+    if (!quiz || !quiz.answered) return;
     if (quiz.idx + 1 >= quiz.questions.length) {
       finishQuiz();
       return;
@@ -1492,10 +1965,12 @@
     checkBadges();
     var data = {
       xp: Math.max(quiz.xp, state.profile.xp - quiz.xpBefore),
+      coins: Math.max(0, state.profile.coins - quiz.coinsBefore),
       correct: quiz.correct,
       total: quiz.questions.length,
       time: Date.now() - quiz.started,
-      badgesBefore: quiz.badgesBefore
+      badgesBefore: quiz.badgesBefore,
+      weak: quiz.weak
     };
     runtime.quiz = null;
     $('#quizScreen').hidden = true;
@@ -1533,16 +2008,7 @@
   }
 
   function buildSpellQuestions() {
-    var level = state.profile.level;
-    var pool = WORDS.filter(function (word) { return word.lv === level; });
-    var learned = shuffle(pool.filter(function (word) {
-      var p = state.words[word.id];
-      return p && p.seen > 0;
-    }));
-    var fresh = shuffle(pool.filter(function (word) {
-      return !state.words[word.id] || !state.words[word.id].seen;
-    }));
-    return learned.concat(fresh).slice(0, SPELL_LENGTH);
+    return selectWords(studyPool(state.profile.level), SPELL_LENGTH, true);
   }
 
   function beginSpell() {
@@ -1553,12 +2019,15 @@
       return;
     }
     runtime.spell = {
+      weak: [],
+      assisted: 0,
       questions: questions,
       idx: 0,
       correct: 0,
       combo: 0,
       xp: 0,
       xpBefore: state.profile.xp,
+      coinsBefore: state.profile.coins,
       hints: 0,
       answered: false,
       started: Date.now(),
@@ -1639,23 +2108,26 @@
     var isCorrect = value === word.w.toLowerCase();
     input.disabled = true;
     input.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
-    applyWordRating(word.id, isCorrect ? 'know' : 'again');
+    var rating = !isCorrect ? 'again' : spell.hints ? 'fuzzy' : 'know';
+    applyWordRating(word.id, rating, spell);
     var feedback = $('#spellFeedback');
     var xp = 0;
     if (isCorrect) {
       spell.correct++;
-      spell.combo++;
+      if (spell.hints) spell.assisted++;
+      spell.combo = spell.hints ? 0 : spell.combo + 1;
       var base = Math.max(6, 15 - spell.hints * 4);
       var comboBonus = Math.min(spell.combo, 4) * 2;
       xp = base + comboBonus;
       gainXP(xp);
       spell.xp += xp;
       feedback.className = 'spell-feedback is-correct';
-      feedback.textContent = '拼写正确，+ ' + xp + ' XP' + (spell.hints ? '（已扣除提示消耗）' : '');
+      feedback.textContent = (spell.hints ? '提示后拼对，已加入巩固' : '独立拼对') + '，+' + xp + ' XP';
       $('#spellCheckBtn').textContent = '已检查';
       Sound.correct();
       haptic(10);
       showXpFloat(xp, input);
+      awardWord(word.id, spell.hints ? 2 : 4, input);
     } else {
       spell.combo = 0;
       feedback.className = 'spell-feedback is-wrong';
@@ -1679,7 +2151,7 @@
 
   function nextSpelling() {
     var spell = runtime.spell;
-    if (!spell) return;
+    if (!spell || !spell.answered) return;
     if (spell.idx + 1 >= spell.questions.length) {
       finishSpell();
       return;
@@ -1694,16 +2166,21 @@
     if (!spell) return;
     ensureToday();
     state.today.spellDone = (state.today.spellDone || 0) + 1;
+    state.profile.spellRuns++;
+    if (!spell.assisted && spell.correct === spell.questions.length) state.profile.perfectSpell++;
     gainXP(8);
     saveState();
     checkQuests();
     checkBadges();
     var data = {
       xp: Math.max(spell.xp, state.profile.xp - spell.xpBefore),
+      coins: Math.max(0, state.profile.coins - spell.coinsBefore),
       correct: spell.correct,
       total: spell.questions.length,
       time: Date.now() - spell.started,
-      badgesBefore: spell.badgesBefore
+      badgesBefore: spell.badgesBefore,
+      weak: spell.weak,
+      assisted: spell.assisted
     };
     runtime.spell = null;
     $('#spellScreen').hidden = true;
@@ -1740,21 +2217,25 @@
     else title = '记不住的，正在变成记得住的。';
     var sub;
     if (kind === 'learn') {
-      sub = '认识了 ' + data.correct + ' 个词，其余的会在合适的时候再出现。';
+      sub = '认识 ' + data.correct + ' 个词' + (data.weak.length ? '，还有 ' + data.weak.length + ' 个待巩固。' : '，本组全部记得。');
     } else if (kind === 'quiz') {
       sub = '答对 ' + data.correct + ' / ' + data.total + ' 题，答错的词已经放进复习队列。';
     } else {
-      sub = '拼对 ' + data.correct + ' / ' + data.total + ' 个词，手写记忆比眼熟更牢。';
+      sub = '独立拼对 ' + (data.correct - data.assisted) + ' 个，提示后拼对 ' + data.assisted + ' 个，拼错 ' + (data.total - data.correct) + ' 个。';
     }
 
     $('#summaryKicker').textContent = kicker;
     $('#summaryTitle').textContent = title;
     $('#summarySub').textContent = sub;
     $('#summaryXp').textContent = '+' + data.xp;
+    $('#summaryCoins').textContent = '+' + (data.coins || 0);
     $('#summaryCorrect').textContent = data.correct + '/' + data.total;
     $('#summaryTime').textContent = formatClock(data.time || 0);
     $('#summaryContinue').innerHTML = (kind === 'learn' ? '再练一组' : kind === 'quiz' ? '再闯一关' : '再拼一组') + ' ' + ICON('refresh');
     $('#summaryHome').textContent = '回到首页';
+    $('#summaryRetry').hidden = !data.weak.length;
+    $('#summaryRetry').innerHTML = ICON('refresh') + ' 重练薄弱词（' + data.weak.length + '）';
+    $('#summaryScreen').scrollTop = 0;
 
     var goal = state.profile.goal;
     var count = todayCount();
@@ -1778,7 +2259,7 @@
     if (newBadges.length) {
       badgeBox.hidden = false;
       badgeBox.innerHTML = newBadges.map(function (badge) {
-        return '<div class="summary-badge-line"><span>' + badge.emoji + '</span>解锁成就「' + badge.name + '」</div>';
+        return '<div class="summary-badge-line"><span>' + badge.emoji + '</span>' + badge.name + ' · +' + badge.reward + ' 金币</div>';
       }).join('');
     } else {
       badgeBox.hidden = true;
@@ -1929,7 +2410,8 @@
     var goal = Number(value);
     if ([5, 10, 15, 20].indexOf(goal) < 0) return;
     state.profile.goal = goal;
-    if (todayCount() < goal) state.today.goalHit = false;
+    ensureToday();
+    state.today.goalHit = todayCount() >= goal;
     saveState();
     renderSettings();
     renderHome();
@@ -1989,6 +2471,12 @@
   }
 
   function bindEvents() {
+    $$('[data-medals]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        runtime.badgeGroup = button.dataset.medals;
+        renderAchievements();
+      });
+    });
     $$('[data-nav]').forEach(function (element) {
       element.addEventListener('click', function (event) {
         event.preventDefault();
@@ -2055,6 +2543,12 @@
     $('#summaryClose').addEventListener('click', closeSummary);
     $('#summaryHome').addEventListener('click', closeSummary);
     $('#summaryContinue').addEventListener('click', continueFromSummary);
+    $('#summaryRetry').addEventListener('click', function () {
+      if (!runtime.summary || !runtime.summary.data.weak.length) return;
+      var ids = runtime.summary.data.weak;
+      runtime.summary = null;
+      startLearn(ids);
+    });
 
     $$('#goalOptions button').forEach(function (button) {
       button.addEventListener('click', function () { setDailyGoal(button.getAttribute('data-goal')); });
@@ -2083,6 +2577,23 @@
     $('#navSearchForm').addEventListener('submit', function (event) {
       event.preventDefault();
       submitNavSearch();
+    });
+
+    $('#checkinBtn').addEventListener('click', function () { doCheckin(this); });
+    $('#shopCheckinBtn').addEventListener('click', function () { doCheckin(this); });
+    function resetShopList() {
+      shopLimit = 24;
+      renderShop();
+    }
+    $('#avatarGroup').addEventListener('change', resetShopList);
+    $('#avatarSearch').addEventListener('input', resetShopList);
+    $('#avatarMore').addEventListener('click', function () {
+      shopLimit += 24;
+      renderShop();
+    });
+    $('#avatarGrid').addEventListener('click', function (event) {
+      var button = event.target.closest('[data-avatar-action]');
+      if (button) handleAvatarAction(button.getAttribute('data-avatar-action'), button);
     });
 
     $$('#libraryFilters .filter-chip').forEach(function (button) {
@@ -2145,22 +2656,17 @@
     window.addEventListener('orientationchange', function () { window.setTimeout(resizeConfetti, 120); });
     window.addEventListener('popstate', applyRoute);
     window.addEventListener('hashchange', applyRoute);
-    window.addEventListener('beforeunload', saveState);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) {
-        if (state.today.date !== todayKey()) {
-          ensureToday();
-          if (runtime.view === 'home') renderHome();
-        }
-      }
-    });
-    window.setInterval(function () {
-      if (state.today.date !== todayKey() && !runtime.learn && !runtime.quiz && !runtime.spell) {
-        ensureToday();
-        if (runtime.view === 'home') renderHome();
-        if (runtime.view === 'achievements') renderAchievements();
-      }
-    }, 60000);
+    function refreshSchedule() {
+      if (document.hidden) return;
+      var newDay = state.today.date !== todayKey();
+      ensureToday();
+      if (runtime.learn && currentLearnWord()) renderIntervals(state.words[currentLearnWord().id]);
+      if (runtime.view === 'home' && !runtime.learn && !runtime.quiz && !runtime.spell) renderHome();
+      if (newDay && runtime.view === 'shop') renderShop();
+      if (newDay && runtime.view === 'achievements') renderAchievements();
+    }
+    document.addEventListener('visibilitychange', refreshSchedule);
+    window.setInterval(refreshSchedule, 60000);
   }
 
 
@@ -2248,6 +2754,37 @@
     var sub = $('#brandSub');
     var brand = $('.brand');
     if (!mark || !sub || !brand) return;
+    var gate = $('#devGate');
+    var password = $('#devPassword');
+    var error = $('#devGateError');
+    $('#devCancel').addEventListener('click', function () { gate.close(); });
+    gate.addEventListener('close', function () {
+      password.value = '';
+      error.textContent = '';
+    });
+    $('#devGateForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!gate.open || password.disabled) return;
+      password.disabled = true;
+      try {
+        var bytes = new TextEncoder().encode(password.value);
+        password.value = '';
+        var digest = await crypto.subtle.digest('SHA-256', bytes);
+        if (!gate.open) return;
+        var hash = Array.from(new Uint8Array(digest), function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+        if (hash === '384fde3636e6e01e0194d2976d8f26410af3e846e573379cb1a09e2f0752d8cc') {
+          gate.close();
+          openNavCenter();
+        } else {
+          error.textContent = '密码错误，请重新输入。';
+        }
+      } catch (err) {
+        error.textContent = '验证不可用，请使用本地文件或 HTTPS 打开。';
+      } finally {
+        password.disabled = false;
+        if (gate.open) password.focus();
+      }
+    });
 
     brand.addEventListener('click', function (event) {
       if (runtime.suppressBrandClick) {
@@ -2267,7 +2804,7 @@
       runtime.devTapTimer = window.setTimeout(function () { runtime.devTaps = 0; }, 1500);
       if (runtime.devTaps >= 3) {
         disarmDevAccess();
-        openNavCenter();
+        gate.showModal();
       }
     }, true);
 
@@ -2302,6 +2839,7 @@
   }
 
   function handleGlobalKeydown(event) {
+    if ($('#devGate').open) return;
     if (!$('#navCenter').hidden) {
       if (event.key === 'Escape') {
         closeNavCenter();
@@ -2389,9 +2927,10 @@
     bindCardGestures();
     bindEvents();
     bindDevAccess();
+    checkBadges(true);
     renderSettings();
     var initial = (location.hash || '').replace('#', '');
-    if (['home', 'library', 'achievements'].indexOf(initial) < 0) initial = 'home';
+    if (['home', 'library', 'shop', 'achievements'].indexOf(initial) < 0) initial = 'home';
     navigate(initial, false);
     try {
       history.replaceState({ view: initial }, '', '#' + initial);
