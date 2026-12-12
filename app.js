@@ -313,7 +313,7 @@
       quizDone: 0,
       spellDone: 0,
       coins: 0,
-      income: { study: 0, checkin: 0, quest: 0, badge: 0, legacy: 0 },
+      income: { study: 0, checkin: 0, quest: 0, badge: 0, dev: 0, legacy: 0 },
       wordRewards: {},
       spent: 0,
       bestCombo: 0,
@@ -367,6 +367,7 @@
       if (parsed.today && parsed.today.date === todayKey()) {
         loaded.today = Object.assign(createToday(), parsed.today);
         if (!parsed.today.income) loaded.today.income.legacy = loaded.today.coins;
+        loaded.today.income = Object.assign(createToday().income, parsed.today.income || {});
         loaded.today.wordIds = Object.assign({}, parsed.today.wordIds || {});
         loaded.today.quests = Object.assign({ goal: false, quiz: false, combo: false }, parsed.today.quests || {});
       } else {
@@ -647,7 +648,7 @@
     state.profile.coins = (state.profile.coins || 0) + value;
     state.profile.totalCoinsEarned = (state.profile.totalCoinsEarned || 0) + value;
     state.today.coins = (state.today.coins || 0) + value;
-    state.today.income[source] += value;
+    state.today.income[source] = (state.today.income[source] || 0) + value;
     saveState();
     updateWalletUI();
     if (origin) showCoinFloat(value, origin);
@@ -1223,6 +1224,7 @@
     var income = today.income;
     $('#ledgerTotal').textContent = '收入 +' + today.coins + '　支出 ' + today.spent;
     var rows = [['学习', income.study], ['打卡', income.checkin], ['任务', income.quest], ['成就', income.badge]];
+    if (income.dev) rows.push(['开发', income.dev]);
     if (income.legacy) rows.push(['更新前收入', income.legacy]);
     $('#ledgerRows').innerHTML = rows.map(function (row) {
       return '<span>' + row[0] + ' <b>+' + row[1] + '</b></span>';
@@ -2570,6 +2572,33 @@
     $('#sheetStudyBtn').addEventListener('click', startSingleWord);
 
     $('#navCenterClose').addEventListener('click', closeNavCenter);
+    $('#navGrid').addEventListener('click', function (event) {
+      var link = event.target.closest('[data-embedded-bilibili]');
+      if (!link) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return;
+      event.preventDefault();
+      openEmbeddedBilibili(link.href);
+    });
+    $('#devCoinForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var input = $('#devCoinAmount');
+      grantDeveloperCoins(input.value, input);
+      input.value = '';
+    });
+    $$('[data-dev-coins]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        grantDeveloperCoins(button.getAttribute('data-dev-coins'), button);
+      });
+    });
+    $('#embeddedBrowserClose').addEventListener('click', closeEmbeddedBilibili);
+    $('#embeddedBrowserReload').addEventListener('click', function () {
+      var frame = $('#embeddedBrowserFrame');
+      $('#embeddedBrowserStatus').hidden = false;
+      frame.src = frame.getAttribute('src');
+    });
+    $('#embeddedBrowserFrame').addEventListener('load', function () {
+      if (!$('#embeddedBrowser').hidden && this.src !== 'about:blank') $('#embeddedBrowserStatus').hidden = true;
+    });
     $('#navEngineTabs').addEventListener('click', function (event) {
       var button = event.target.closest('button[data-engine]');
       if (button) setNavEngine(button.getAttribute('data-engine'));
@@ -2673,11 +2702,53 @@
   // ─────────────────────────────────────────────────────
   // Hidden developer navigation center
   // ─────────────────────────────────────────────────────
+  function renderDevTools() {
+    var balance = $('#devCoinBalance');
+    if (balance) balance.textContent = (state.profile.coins || 0).toLocaleString('en-US');
+  }
+
+  function grantDeveloperCoins(amount, origin) {
+    var value = Math.round(Number(amount));
+    if (!Number.isFinite(value) || value < 1) {
+      toast('请输入至少 1 金币。', { icon: '🪙' });
+      return;
+    }
+    if (value > 10000000) {
+      toast('单次最多增加 10,000,000 金币。', { icon: '🪙' });
+      return;
+    }
+    addCoins(value, 'dev', origin);
+    renderDevTools();
+    toast('已增加 ' + value.toLocaleString('en-US') + ' 金币', { icon: '🪙', type: 'badge' });
+  }
+
+  function openEmbeddedBilibili(url) {
+    var frame = $('#embeddedBrowserFrame');
+    var panel = $('#embeddedBrowser');
+    var address = url || 'https://www.bilibili.com/';
+    panel.hidden = false;
+    $('#embeddedBrowserStatus').hidden = false;
+    $('#embeddedBrowserAddress').textContent = address.replace(/^https?:\/\//, '').split('?')[0];
+    frame.src = address;
+    window.setTimeout(function () { $('#embeddedBrowserClose').focus({ preventScroll: true }); }, 60);
+  }
+
+  function closeEmbeddedBilibili() {
+    var panel = $('#embeddedBrowser');
+    if (panel.hidden) return;
+    panel.hidden = true;
+    $('#embeddedBrowserFrame').src = 'about:blank';
+    $('#navCenterClose').focus({ preventScroll: true });
+  }
+
   function renderNavLinks() {
     var grid = $('#navGrid');
     if (!grid) return;
     grid.innerHTML = NAV_LINKS.map(function (item) {
-      return '<a class="nav-tile" href="' + item.url + '" target="_blank" rel="noopener noreferrer" aria-label="打开 ' + item.name + '">' +
+      var embedded = item.name === '哔哩哔哩';
+      return '<a class="nav-tile" href="' + item.url + '"' + (embedded
+        ? ' data-embedded-bilibili aria-label="在页面内打开哔哩哔哩"'
+        : ' target="_blank" rel="noopener noreferrer" aria-label="打开 ' + item.name + '"') + '>' +
         '<span class="nav-tile-icon" style="--tile:' + item.color + '">' + item.short + '</span>' +
         '<span class="nav-tile-copy"><b>' + item.name + '</b><small>' + item.note + '</small></span>' +
         '<span class="nav-tile-arrow">' + ICON('arrow') + '</span></a>';
@@ -2698,6 +2769,7 @@
     disarmDevAccess();
     if (runtime.activeSheet) closeSheet(true);
     renderNavLinks();
+    renderDevTools();
     setNavEngine(runtime.navEngine);
     $('#navCenter').hidden = false;
     $('#navCenter').scrollTop = 0;
@@ -2710,6 +2782,7 @@
 
   function closeNavCenter() {
     if ($('#navCenter').hidden) return;
+    closeEmbeddedBilibili();
     $('#navCenter').hidden = true;
     updateBodyLock();
     var brand = $('.brand');
@@ -2726,6 +2799,11 @@
       return;
     }
     var engine = NAV_ENGINES[runtime.navEngine] || NAV_ENGINES.bing;
+    if (runtime.navEngine === 'bilibili') {
+      openEmbeddedBilibili(engine.url + encodeURIComponent(query));
+      input.value = '';
+      return;
+    }
     window.open(engine.url + encodeURIComponent(query), '_blank', 'noopener,noreferrer');
   }
 

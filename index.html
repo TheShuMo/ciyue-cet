@@ -782,7 +782,7 @@
         <div>
           <span class="section-kicker">DEVELOPER DOCK</span>
           <h2 id="navCenterTitle">网页导航中心</h2>
-          <p>开发者快捷入口。链接会在新标签页打开。</p>
+          <p>开发者快捷入口。哔哩哔哩可在当前页面内浏览。</p>
         </div>
         <button class="nav-center-close" id="navCenterClose" type="button" aria-label="关闭导航中心"><svg class="icon"><use href="#i-close"/></svg></button>
       </header>
@@ -800,19 +800,52 @@
         </form>
       </div>
 
+      <section class="dev-tools" aria-labelledby="devToolsTitle">
+        <div class="nav-section-head">
+          <span id="devToolsTitle">开发者工具</span>
+          <small>仅验证后可操作</small>
+        </div>
+        <div class="dev-coin-card">
+          <div class="dev-coin-balance">
+            <span>当前金币</span>
+            <b id="devCoinBalance">0</b>
+          </div>
+          <div class="dev-coin-quick">
+            <button type="button" data-dev-coins="100">+100</button>
+            <button type="button" data-dev-coins="1000">+1,000</button>
+            <button type="button" data-dev-coins="10000">+10,000</button>
+          </div>
+          <form class="dev-coin-form" id="devCoinForm">
+            <input id="devCoinAmount" type="number" inputmode="numeric" min="1" max="10000000" step="1" placeholder="输入金币数量" aria-label="要添加的金币数量" />
+            <button type="submit">增加金币</button>
+          </form>
+        </div>
+      </section>
+
       <div class="nav-section">
         <div class="nav-section-head">
           <span>常用站点</span>
-          <small>12 个快捷入口</small>
+          <small>哔哩哔哩站内打开</small>
         </div>
         <div class="nav-grid" id="navGrid"></div>
       </div>
 
       <footer class="nav-center-foot">
         <span><svg class="icon"><use href="#i-spark"/></svg> 开发者隐藏面板</span>
-        <span>链接仅作快捷跳转，不收集数据</span>
+        <span>其他站点在新标签页打开，不收集数据</span>
       </footer>
     </div>
+    <section class="embedded-browser" id="embeddedBrowser" aria-label="Bilibili 站内浏览器" hidden>
+      <header class="embedded-browser-bar">
+        <button class="embedded-browser-back" id="embeddedBrowserClose" type="button" aria-label="返回开发者工具"><svg class="icon"><use href="#i-arrow"/></svg><span>返回</span></button>
+        <div class="embedded-browser-address"><b>哔哩哔哩</b><small id="embeddedBrowserAddress">www.bilibili.com</small></div>
+        <button class="embedded-browser-reload" id="embeddedBrowserReload" type="button">重新载入</button>
+      </header>
+      <div class="embedded-browser-stage">
+        <div class="embedded-browser-status" id="embeddedBrowserStatus">正在载入哔哩哔哩…</div>
+        <iframe id="embeddedBrowserFrame" title="哔哩哔哩站内页面" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"></iframe>
+      </div>
+    </section>
   </section>
 
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
