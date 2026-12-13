@@ -16,6 +16,11 @@
   var SPELL_LENGTH = 8;
   var TOTAL = WORDS.length;
   var INTERVALS = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14, 6: 30 };
+  var POMODORO_MODES = {
+    focus: { seconds: 25 * 60, label: '专注', hint: '25 分钟专注，结束后准备 5 分钟短休。' },
+    short: { seconds: 5 * 60, label: '短休', hint: '离开屏幕，放松眼睛和肩颈。' },
+    long: { seconds: 15 * 60, label: '长休', hint: '完成四个番茄，给自己一段完整休息。' }
+  };
   var LEVEL_TITLES = [
     '初来乍到', '单词萌新', '渐入佳境', '词汇探索者',
     '记忆攀登者', '四六级猎手', '词海掌舵人', '语言收藏家',
@@ -321,6 +326,12 @@
       quests: { goal: false, quiz: false, combo: false }
     };
   }
+  function createPomodoro() {
+    return {
+      date: todayKey(), mode: 'focus', remaining: POMODORO_MODES.focus.seconds,
+      running: false, endAt: 0, todayCount: 0, totalCount: 0
+    };
+  }
   function defaultState() {
     return {
       version: 1,
@@ -348,7 +359,8 @@
       activity: {},
       badges: {},
       paidBadges: {},
-      today: createToday()
+      today: createToday(),
+      pomodoro: createPomodoro()
     };
   }
   function loadState() {
@@ -364,6 +376,17 @@
       loaded.activity = parsed.activity && typeof parsed.activity === 'object' ? parsed.activity : {};
       loaded.badges = parsed.badges && typeof parsed.badges === 'object' ? parsed.badges : {};
       loaded.paidBadges = Object.assign({}, parsed.paidBadges || {});
+      loaded.pomodoro = Object.assign(createPomodoro(), parsed.pomodoro || {});
+      if (!POMODORO_MODES[loaded.pomodoro.mode]) loaded.pomodoro.mode = 'focus';
+      loaded.pomodoro.remaining = Math.max(0, Number(loaded.pomodoro.remaining) || 0);
+      loaded.pomodoro.endAt = Math.max(0, Number(loaded.pomodoro.endAt) || 0);
+      loaded.pomodoro.todayCount = Math.max(0, Number(loaded.pomodoro.todayCount) || 0);
+      loaded.pomodoro.totalCount = Math.max(0, Number(loaded.pomodoro.totalCount) || 0);
+      if (loaded.pomodoro.date !== todayKey()) {
+        loaded.pomodoro.date = todayKey();
+        loaded.pomodoro.todayCount = 0;
+      }
+      if (loaded.pomodoro.running && !loaded.pomodoro.endAt) loaded.pomodoro.running = false;
       if (parsed.today && parsed.today.date === todayKey()) {
         loaded.today = Object.assign(createToday(), parsed.today);
         if (!parsed.today.income) loaded.today.income.legacy = loaded.today.coins;
@@ -1026,6 +1049,144 @@
     navigate(target, false);
   }
 
+  var pomodoroInterval = null;
+  function ensurePomodoro() {
+    if (!state.pomodoro) state.pomodoro = createPomodoro();
+    if (state.pomodoro.date !== todayKey()) {
+      state.pomodoro.date = todayKey();
+      state.pomodoro.todayCount = 0;
+      saveState();
+    }
+  }
+
+  function pomodoroSeconds() {
+    var pomodoro = state.pomodoro;
+    if (!pomodoro.running) return pomodoro.remaining;
+    return Math.max(0, Math.ceil((pomodoro.endAt - Date.now()) / 1000));
+  }
+
+  function formatPomodoroTime(seconds) {
+    var value = Math.max(0, Math.round(seconds));
+    return pad2(Math.floor(value / 60)) + ':' + pad2(value % 60);
+  }
+
+  function renderPomodoro() {
+    ensurePomodoro();
+    var card = $('#pomodoroCard');
+    if (!card) return;
+    var pomodoro = state.pomodoro;
+    var mode = POMODORO_MODES[pomodoro.mode] || POMODORO_MODES.focus;
+    var seconds = pomodoroSeconds();
+    var progress = Math.max(0, Math.min(1, 1 - seconds / mode.seconds));
+    card.classList.toggle('is-running', pomodoro.running);
+    card.classList.toggle('is-break', pomodoro.mode !== 'focus');
+    card.classList.toggle('is-long', pomodoro.mode === 'long');
+    $('#pomodoroRing').style.setProperty('--pomodoro-angle', (progress * 360).toFixed(1) + 'deg');
+    $('#pomodoroTime').textContent = formatPomodoroTime(seconds);
+    $('#pomodoroModeLabel').textContent = mode.label;
+    $('#pomodoroHint').textContent = mode.hint;
+    $('#pomodoroStatus').textContent = pomodoro.running ? '进行中' : seconds === mode.seconds ? '准备开始' : '已暂停';
+    $('#pomodoroToggle').textContent = pomodoro.running ? '暂停' : pomodoro.mode === 'focus' ? '开始专注' : '开始休息';
+    $('#pomodoroRounds').textContent = '今日完成 ' + pomodoro.todayCount + ' 个番茄';
+    $$('[data-pomodoro-mode]').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-pomodoro-mode') === pomodoro.mode));
+    });
+  }
+
+  function stopPomodoroClock() {
+    if (pomodoroInterval) window.clearInterval(pomodoroInterval);
+    pomodoroInterval = null;
+  }
+
+  function startPomodoroClock() {
+    stopPomodoroClock();
+    pomodoroInterval = window.setInterval(function () {
+      if (!state.pomodoro.running) return;
+      if (pomodoroSeconds() <= 0) finishPomodoro();
+      else renderPomodoro();
+    }, 500);
+  }
+
+  function togglePomodoro() {
+    ensurePomodoro();
+    var pomodoro = state.pomodoro;
+    if (pomodoro.running) {
+      var remaining = pomodoroSeconds();
+      if (remaining <= 0) {
+        finishPomodoro();
+        return;
+      }
+      pomodoro.remaining = remaining;
+      pomodoro.running = false;
+      pomodoro.endAt = 0;
+      stopPomodoroClock();
+    } else {
+      if (!pomodoro.remaining) pomodoro.remaining = POMODORO_MODES[pomodoro.mode].seconds;
+      pomodoro.running = true;
+      pomodoro.endAt = Date.now() + pomodoro.remaining * 1000;
+      startPomodoroClock();
+    }
+    saveState();
+    renderPomodoro();
+  }
+
+  function setPomodoroMode(mode) {
+    if (!POMODORO_MODES[mode]) return;
+    ensurePomodoro();
+    stopPomodoroClock();
+    state.pomodoro.mode = mode;
+    state.pomodoro.remaining = POMODORO_MODES[mode].seconds;
+    state.pomodoro.running = false;
+    state.pomodoro.endAt = 0;
+    saveState();
+    renderPomodoro();
+  }
+
+  function resetPomodoro() {
+    stopPomodoroClock();
+    state.pomodoro.running = false;
+    state.pomodoro.endAt = 0;
+    state.pomodoro.remaining = POMODORO_MODES[state.pomodoro.mode].seconds;
+    saveState();
+    renderPomodoro();
+  }
+
+  function finishPomodoro(restored) {
+    ensurePomodoro();
+    var pomodoro = state.pomodoro;
+    var finishedMode = pomodoro.mode;
+    stopPomodoroClock();
+    pomodoro.running = false;
+    pomodoro.endAt = 0;
+    var nextMode = 'focus';
+    if (finishedMode === 'focus') {
+      pomodoro.todayCount++;
+      pomodoro.totalCount++;
+      nextMode = pomodoro.todayCount % 4 === 0 ? 'long' : 'short';
+    }
+    pomodoro.mode = nextMode;
+    pomodoro.remaining = POMODORO_MODES[nextMode].seconds;
+    saveState();
+    renderPomodoro();
+    if (!restored) {
+      if (finishedMode === 'focus') {
+        toast('专注完成 · 今天第 ' + pomodoro.todayCount + ' 个番茄，准备' + POMODORO_MODES[nextMode].label, { icon: '🍅', type: 'badge', duration: 4200 });
+        celebrate(30);
+      } else {
+        toast(POMODORO_MODES[finishedMode].label + '结束，准备下一轮专注。', { icon: '⏱️', duration: 3600 });
+      }
+      Sound.goal();
+      haptic([16, 40, 16, 40, 24]);
+    }
+  }
+
+  function initializePomodoro() {
+    ensurePomodoro();
+    if (state.pomodoro.running && state.pomodoro.endAt <= Date.now()) finishPomodoro(true);
+    else if (state.pomodoro.running) startPomodoroClock();
+    renderPomodoro();
+  }
+
   // ─────────────────────────────────────────────────────
   // Home
   // ─────────────────────────────────────────────────────
@@ -1098,6 +1259,7 @@
     renderQuestList();
     renderWeekStrip();
     renderPreviewBadges();
+    renderPomodoro();
   }
 
   function renderQuestList() {
@@ -2494,6 +2656,13 @@
     $('#modeLearn').addEventListener('click', function () { startLearn(); });
     $('#modeQuiz').addEventListener('click', openQuiz);
     $('#modeSpell').addEventListener('click', openSpell);
+    $('#pomodoroToggle').addEventListener('click', togglePomodoro);
+    $('#pomodoroReset').addEventListener('click', resetPomodoro);
+    $$('[data-pomodoro-mode]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        setPomodoroMode(button.getAttribute('data-pomodoro-mode'));
+      });
+    });
 
     $('#learnClose').addEventListener('click', closeLearn);
     $('#revealButton').addEventListener('click', function (event) { event.stopPropagation(); revealCard(); });
@@ -3004,6 +3173,7 @@
     setupConfetti();
     bindCardGestures();
     bindEvents();
+    initializePomodoro();
     bindDevAccess();
     checkBadges(true);
     renderSettings();

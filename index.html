@@ -256,6 +256,35 @@
           </div>
         </div>
 
+        <section class="pomodoro-card" id="pomodoroCard" aria-labelledby="pomodoroTitle">
+          <div class="pomodoro-ring" id="pomodoroRing" aria-hidden="true">
+            <div class="pomodoro-ring-core">
+              <strong id="pomodoroTime">25:00</strong>
+              <span id="pomodoroModeLabel">专注</span>
+            </div>
+          </div>
+          <div class="pomodoro-content">
+            <div class="pomodoro-heading">
+              <div>
+                <span class="section-kicker">FOCUS TIMER</span>
+                <h2 id="pomodoroTitle">番茄专注</h2>
+              </div>
+              <span class="pomodoro-status" id="pomodoroStatus">准备开始</span>
+            </div>
+            <p id="pomodoroHint">25 分钟专注，结束后准备 5 分钟短休。</p>
+            <div class="pomodoro-modes" role="group" aria-label="番茄钟模式">
+              <button type="button" data-pomodoro-mode="focus">专注 25</button>
+              <button type="button" data-pomodoro-mode="short">短休 5</button>
+              <button type="button" data-pomodoro-mode="long">长休 15</button>
+            </div>
+          </div>
+          <div class="pomodoro-actions">
+            <span class="pomodoro-rounds" id="pomodoroRounds">今日完成 0 个番茄</span>
+            <button class="primary-button" id="pomodoroToggle" type="button">开始专注</button>
+            <button class="text-button" id="pomodoroReset" type="button">重置</button>
+          </div>
+        </section>
+
         <section class="coin-reward-strip" aria-labelledby="checkinTitle">
           <div class="wallet-block">
             <span class="wallet-coin"><svg class="icon"><use href="#i-coin"/></svg></span>

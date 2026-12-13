@@ -769,6 +769,91 @@ svg { display: block; }
 .quick-stat b em { font-style: normal; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; }
 .quick-note { margin-left: auto; max-width: 112px; color: var(--muted); font-size: 9px; line-height: 1.4; text-align: right; }
 
+/* ── Pomodoro ───────────────────────────────────────── */
+.pomodoro-card {
+  --pomodoro-color: var(--mint-deep);
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  margin-top: 15px;
+  padding: 20px 23px;
+  border: 1px solid rgba(21, 150, 109, 0.18);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 7% 45%, rgba(70, 213, 164, 0.16), transparent 28%),
+    linear-gradient(135deg, rgba(217, 250, 238, 0.72), rgba(255, 253, 248, 0.94));
+}
+.pomodoro-card.is-break {
+  --pomodoro-color: var(--sky);
+  border-color: rgba(91, 156, 248, 0.2);
+  background:
+    radial-gradient(circle at 7% 45%, rgba(91, 156, 248, 0.14), transparent 28%),
+    linear-gradient(135deg, rgba(226, 237, 255, 0.78), rgba(255, 253, 248, 0.94));
+}
+.pomodoro-card.is-long {
+  --pomodoro-color: var(--violet);
+  border-color: rgba(124, 108, 246, 0.2);
+  background:
+    radial-gradient(circle at 7% 45%, rgba(124, 108, 246, 0.14), transparent 28%),
+    linear-gradient(135deg, rgba(232, 228, 255, 0.78), rgba(255, 253, 248, 0.94));
+}
+.pomodoro-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  color: var(--pomodoro-color);
+  background: conic-gradient(currentColor var(--pomodoro-angle, 0deg), rgba(32, 38, 61, 0.09) 0);
+  box-shadow: 0 8px 24px rgba(32, 38, 61, 0.08);
+}
+.pomodoro-card.is-running .pomodoro-ring { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pomodoro-color) 10%, transparent), 0 10px 28px rgba(32, 38, 61, 0.1); }
+.pomodoro-ring-core {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  background: var(--surface);
+  text-align: center;
+}
+.pomodoro-ring-core strong { color: var(--ink); font-family: var(--font-display); font-size: 27px; line-height: 1; letter-spacing: -1px; }
+.pomodoro-ring-core span { color: var(--pomodoro-color); font-size: 9px; font-weight: 900; letter-spacing: 1px; }
+.pomodoro-content { min-width: 0; }
+.pomodoro-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pomodoro-heading h2 { margin-top: 3px; font-size: 23px; line-height: 1.1; letter-spacing: -0.7px; }
+.pomodoro-status {
+  padding: 5px 9px;
+  border-radius: 99px;
+  color: var(--pomodoro-color);
+  background: color-mix(in srgb, var(--pomodoro-color) 11%, white);
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.pomodoro-content > p { margin-top: 6px; color: var(--muted); font-size: 10px; }
+.pomodoro-modes { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.pomodoro-modes::-webkit-scrollbar { display: none; }
+.pomodoro-modes button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: rgba(255, 253, 248, 0.78);
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pomodoro-modes button[aria-pressed="true"] { color: var(--ink); border-color: var(--pomodoro-color); background: color-mix(in srgb, var(--pomodoro-color) 12%, white); }
+.pomodoro-actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 128px; }
+.pomodoro-actions .primary-button { min-height: 43px; padding: 0 18px; font-size: 11px; box-shadow: 0 3px 0 var(--coral-deep); }
+.pomodoro-actions .text-button { min-height: 29px; color: var(--muted); font-size: 9px; }
+.pomodoro-rounds { margin-bottom: 2px; color: var(--muted); font-size: 8.5px; font-weight: 700; text-align: right; }
+
 /* ── Modes ──────────────────────────────────────────── */
 .mode-section { margin-top: 38px; }
 .mode-grid {
@@ -2787,6 +2872,21 @@ svg { display: block; }
   .quick-stat small { font-size: 8px; margin-bottom: 3px; }
   .quick-stat b { font-size: 17px; }
   .quick-stat b em { font-size: 9px; }
+  .pomodoro-card { grid-template-columns: 92px minmax(0, 1fr); gap: 14px; margin-top: 10px; padding: 17px 15px; border-radius: 20px; }
+  .pomodoro-ring { width: 88px; height: 88px; }
+  .pomodoro-ring-core { inset: 7px; }
+  .pomodoro-ring-core strong { font-size: 21px; }
+  .pomodoro-ring-core span { font-size: 8px; }
+  .pomodoro-heading { align-items: flex-start; }
+  .pomodoro-heading h2 { font-size: 20px; }
+  .pomodoro-status { padding: 4px 7px; font-size: 8px; }
+  .pomodoro-content > p { font-size: 9px; line-height: 1.45; }
+  .pomodoro-modes { gap: 4px; margin-top: 8px; }
+  .pomodoro-modes button { min-height: 29px; padding: 0 8px; font-size: 8px; }
+  .pomodoro-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 12px; }
+  .pomodoro-rounds { grid-column: 1 / -1; text-align: left; }
+  .pomodoro-actions .primary-button { min-height: 42px; }
+  .pomodoro-actions .text-button { min-height: 42px; padding: 0 7px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 14px; }
   .section-heading h2 { font-size: 22px; }
   .section-heading > p { padding: 0; font-size: 10.5px; }
